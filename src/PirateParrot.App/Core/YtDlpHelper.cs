@@ -39,7 +39,7 @@ namespace PirateParrot.App
                 var psi = new ProcessStartInfo
                 {
                     FileName = ytdlp,
-                    Arguments = "--no-warnings --no-check-certificates --print \"%(duration)s\" -- \"" + url + "\"",
+                    Arguments = "--no-warnings --no-cache-dir --no-check-certificates --print \"%(duration)s\" -- \"" + url + "\"",
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
@@ -79,6 +79,7 @@ namespace PirateParrot.App
                     if (client != "default") { argsList.Add("--extractor-args"); argsList.Add("youtube:player_client=" + client); }
                     argsList.AddRange(new[]
                     {
+                        "--no-cache-dir",
                         "--downloader", "m3u8:ffmpeg",
                         "--js-runtimes", "deno",
                         "--force-ipv4",

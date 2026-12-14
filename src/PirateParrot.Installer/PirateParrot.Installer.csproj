@@ -9,6 +9,7 @@
     <AssemblyName>PirateParrotDownloader-Setup</AssemblyName>
     <RootNamespace>PirateParrot.Installer</RootNamespace>
     <ApplicationIcon>..\PirateParrot.App\Assets\parrot_head.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.0.31</Version>
   </PropertyGroup>
 
