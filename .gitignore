@@ -1,0 +1,37 @@
+# --- .NET build output ---
+bin/
+obj/
+publish/
+artifacts/
+
+# --- IDE ---
+.vs/
+.idea/
+*.user
+*.suo
+
+# --- Bundled third-party binaries (fetch at build / via CI, do not store in repo) ---
+yt-dlp.exe
+ffmpeg.exe
+ffprobe.exe
+deno.exe
+tools/
+deps/
+
+# --- Installer build output ---
+installer/Output/
+*.setup.exe
+*.msi
+
+# --- OS / temp ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+tmp/
+temp/
+
+# --- Local state / secrets ---
+save_path.txt
+*.secret
+.env
