@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build app
+        run: dotnet build src/PirateParrot.App/PirateParrot.App.csproj -c Release
+
+      - name: Build installer
+        run: dotnet build src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release
+
+      - name: Build uninstaller
+        run: dotnet build src/PirateParrot.Uninstaller/PirateParrot.Uninstaller.csproj -c Release

@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish app (self-contained single-file)
+        run: dotnet publish src/PirateParrot.App/PirateParrot.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out/app
+
+      - name: Publish uninstaller (self-contained single-file)
+        run: dotnet publish src/PirateParrot.Uninstaller/PirateParrot.Uninstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out/uninstall
+
+      - name: Download yt-dlp / ffmpeg / deno
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out/deps | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "out/deps/yt-dlp.exe"
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile "out/ffmpeg.zip"
+          Expand-Archive out/ffmpeg.zip -DestinationPath out/ffmpeg -Force
+          $ff = Get-ChildItem out/ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $ff.FullName out/deps/ffmpeg.exe -Force
+          Invoke-WebRequest -Uri "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip" -OutFile "out/deno.zip"
+          Expand-Archive out/deno.zip -DestinationPath out/deno -Force
+          $dn = Get-ChildItem out/deno -Recurse -Filter deno.exe | Select-Object -First 1
+          Copy-Item $dn.FullName out/deps/deno.exe -Force
+          Get-ChildItem out/deps | Format-Table Name,Length
+
+      - name: Assemble payload
+        shell: pwsh
+        run: |
+          $payload = "src/PirateParrot.Installer/payload"
+          if (Test-Path $payload) { Remove-Item $payload -Recurse -Force }
+          New-Item -ItemType Directory -Force $payload | Out-Null
+          Copy-Item out/app/* $payload -Recurse -Force
+          Copy-Item out/uninstall/* $payload -Recurse -Force
+          Copy-Item out/deps/* $payload -Recurse -Force
+          Compress-Archive -Path "$payload/*" -DestinationPath "src/PirateParrot.Installer/payload.zip" -Force
+          Get-ChildItem $payload | Format-Table Name,Length
+
+      - name: Build installer (single-file, embeds payload)
+        run: dotnet publish src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out/setup
+
+      - name: Prepare release artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item out/setup/PirateParrotDownloader-Setup.exe release/PirateParrotDownloader-Setup.exe -Force
+          Get-Item release/PirateParrotDownloader-Setup.exe | Format-Table Name,Length
+
+      - name: Sign with SignPath (optional; needs repo secrets)
+        if: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        continue-on-error: true
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+          project-slug: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ secrets.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ secrets.SIGNPATH_CONFIG_SLUG }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          wait-for-completion: true
+          output-artifact-directory: 'signed'
+
+      - name: Use signed installer if present
+        shell: pwsh
+        run: |
+          if (Test-Path signed) {
+            $s = Get-ChildItem signed -Recurse -Filter *.exe | Select-Object -First 1
+            if ($s) { Copy-Item $s.FullName release/PirateParrotDownloader-Setup.exe -Force; Write-Host "Using signed installer" }
+          }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/PirateParrotDownloader-Setup.exe
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
