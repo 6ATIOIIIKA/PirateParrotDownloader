@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>PirateParrotDownloader-Setup</AssemblyName>
+    <RootNamespace>PirateParrot.Installer</RootNamespace>
+    <ApplicationIcon>..\PirateParrot.App\Assets\parrot_head.ico</ApplicationIcon>
+    <Version>0.0.31</Version>
+  </PropertyGroup>
+
+</Project>
