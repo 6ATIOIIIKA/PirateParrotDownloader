@@ -36,7 +36,7 @@ namespace PirateParrot.App
 
         public MainForm()
         {
-            Text = "PirateParrotDownloader   v0.0.31";
+            Text = "PirateParrotDownloader   v" + AppInfo.Version;
             var _ic = Res.Icon("parrot_head.ico");
             if (_ic != null) Icon = _ic;
             Size = new Size(1000, 720);

@@ -12,6 +12,7 @@ namespace PirateParrot.Installer
         public MainWindow()
         {
             InitializeComponent();
+            VerText.Text = "v" + InstallerEngine.Version + " — программа полностью бесплатна.";
             ShowStep(1);
         }
 

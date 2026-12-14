@@ -9,7 +9,7 @@
     <RootNamespace>PirateParrot.Uninstaller</RootNamespace>
     <ApplicationIcon>..\PirateParrot.App\Assets\parrot_head.ico</ApplicationIcon>
     <ApplicationManifest Condition="'$(Configuration)'=='Release'">app.manifest</ApplicationManifest>
-    <Version>0.0.31</Version>
+    <Version>0.0.48</Version>
   </PropertyGroup>
 
 </Project>

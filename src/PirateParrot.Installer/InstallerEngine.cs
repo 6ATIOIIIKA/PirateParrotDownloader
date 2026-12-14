@@ -11,7 +11,19 @@ namespace PirateParrot.Installer
     {
         public const string AppExeName = "PirateParrotDownloader.exe";
         private const string UninstallKey = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PirateParrotDownloader";
-        private const string Version = "0.0.31";
+        public static string Version
+        {
+            get
+            {
+                try
+                {
+                    var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+                    if (v != null) return v.Major + "." + v.Minor + "." + Math.Max(v.Build, 0);
+                }
+                catch { }
+                return "0.0.0";
+            }
+        }
 
         public static void InstallTo(string target, Action<int, string> report, bool createDesktop = true, bool createStartMenu = true)
         {
