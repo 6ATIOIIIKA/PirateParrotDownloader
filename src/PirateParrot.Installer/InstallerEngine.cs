@@ -112,32 +112,25 @@ namespace PirateParrot.Installer
 
         private static void WriteUninstallRegistry(string target, string exePath)
         {
-            RegAdd("DisplayName", "PirateParrotDownloader");
-            RegAdd("DisplayVersion", Version);
-            RegAdd("Publisher", "6ATIOIIIKA");
-            RegAdd("InstallLocation", target);
-            RegAdd("DisplayIcon", exePath);
-            RegAdd("UninstallString", "\"" + Path.Combine(target, "Uninstall.exe") + "\"");
-            RegAdd("NoModify", "1", "REG_DWORD");
-            RegAdd("NoRepair", "1", "REG_DWORD");
-        }
-
-        private static void RegAdd(string name, string value, string type = "REG_SZ")
-        {
-            try
+            const string sub = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\PirateParrotDownloader";
+            Microsoft.Win32.RegistryKey root = null;
+            try { root = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(sub); } catch { }
+            if (root == null)
             {
-                string fullKey = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PirateParrotDownloader";
-                var psi = new ProcessStartInfo
-                {
-                    FileName = "reg.exe",
-                    Arguments = "add \"" + fullKey + "\" /v " + name + " /t " + type + " /d \"" + value + "\" /f",
-                    CreateNoWindow = true,
-                    UseShellExecute = false
-                };
-                var p = Process.Start(psi);
-                if (p != null) p.WaitForExit(5000);
+                try { root = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(sub); } catch { }
             }
-            catch { }
+            if (root == null) return;
+            using (root)
+            {
+                root.SetValue("DisplayName", "PirateParrotDownloader", Microsoft.Win32.RegistryValueKind.String);
+                root.SetValue("DisplayVersion", Version, Microsoft.Win32.RegistryValueKind.String);
+                root.SetValue("Publisher", "6ATIOIIIKA", Microsoft.Win32.RegistryValueKind.String);
+                root.SetValue("InstallLocation", target, Microsoft.Win32.RegistryValueKind.String);
+                root.SetValue("DisplayIcon", exePath, Microsoft.Win32.RegistryValueKind.String);
+                root.SetValue("UninstallString", "\"" + Path.Combine(target, "Uninstall.exe") + "\"", Microsoft.Win32.RegistryValueKind.String);
+                root.SetValue("NoModify", 1, Microsoft.Win32.RegistryValueKind.DWord);
+                root.SetValue("NoRepair", 1, Microsoft.Win32.RegistryValueKind.DWord);
+            }
         }
 
         private static void GrantFolderAccess(string target)

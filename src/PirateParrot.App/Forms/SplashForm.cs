@@ -41,24 +41,24 @@ namespace PirateParrot.App
             if (splashImage != null) g.DrawImage(splashImage, 0, 0, Width, Height);
             else g.Clear(Color.FromArgb(8, 46, 22));
 
-            if (!string.IsNullOrEmpty(Status))
-            {
-                using (var f = new Font("Segoe UI", 9.5f))
-                {
-                    using (var br = new SolidBrush(Color.FromArgb(220, 255, 255, 255)))
-                    {
-                        var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                        g.DrawString(Status, f, br, new RectangleF(0.15f * Width, 0.68f * Height, 0.70f * Width, 24), sf);
-                    }
-                }
-            }
-
             float fw = Width, fh = Height;
             float tx0 = 0.2073f * fw;
             float tx1 = 0.7879f * fw;
             float tw = tx1 - tx0;
             float ty0 = 0.7935f * fh;
             float th = 0.0311f * fh;
+
+            if (!string.IsNullOrEmpty(Status))
+            {
+                using (var f = new Font("Segoe UI", 9f))
+                {
+                    using (var br = new SolidBrush(Color.FromArgb(235, 255, 255, 255)))
+                    {
+                        var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                        g.DrawString(Status, f, br, new RectangleF(0.12f * Width, ty0 + th + 6f, 0.76f * Width, 26f), sf);
+                    }
+                }
+            }
 
             double progFrac = Math.Min(100, Math.Max(0, percent)) / 100.0;
             float progW = tw * (float)progFrac;

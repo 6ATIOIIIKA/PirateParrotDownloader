@@ -44,20 +44,23 @@ namespace PirateParrot.Uninstaller
             }
             catch { }
 
-            // Запись в «Установка и удаление программ» (HKCU)
-            try
+            // Запись в «Установка и удаление программ» (HKLM и HKCU)
+            foreach (var hive in new[] { "HKLM", "HKCU" })
             {
-                var psi = new ProcessStartInfo
+                try
                 {
-                    FileName = "reg.exe",
-                    Arguments = "delete \"HKCU\\" + UninstallKey + "\" /f",
-                    CreateNoWindow = true,
-                    UseShellExecute = false
-                };
-                var p = Process.Start(psi);
-                if (p != null) p.WaitForExit(5000);
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = "reg.exe",
+                        Arguments = "delete \"" + hive + "\\" + UninstallKey + "\" /f",
+                        CreateNoWindow = true,
+                        UseShellExecute = false
+                    };
+                    var p = Process.Start(psi);
+                    if (p != null) p.WaitForExit(5000);
+                }
+                catch { }
             }
-            catch { }
 
             // Полное удаление папки: ждём выхода процесса и стираем папку + этот bat
             try
