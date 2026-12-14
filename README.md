@@ -4,6 +4,12 @@
 
 > **Статус:** в разработке. Идёт переписывание на C# и подготовка офлайн-установщика.
 
+## Скачать
+
+**[⬇ Скачать установщик (один файл)](https://github.com/6ATIOIIIKA/PirateParrotDownloader/releases/latest/download/PirateParrotDownloader-Setup.exe)**
+
+Один файл `PirateParrotDownloader-Setup.exe`: запустил → установил → готово. Всё нужное (программа, yt-dlp, ffmpeg, deno) уже внутри — интернет для установки не нужен.
+
 ## Что умеет
 
 - **Режим 1** — скачать видео целиком (MP4, лучшее качество).

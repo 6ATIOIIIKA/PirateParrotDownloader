@@ -1,15 +1,13 @@
 using System;
 using System.IO;
 using System.Windows;
-using System.Windows.Threading;
 
 namespace PirateParrot.Installer
 {
     public partial class MainWindow : Window
     {
         private int step = 1;
-        private DispatcherTimer timer;
-        private double prog = 0;
+        private string installTarget;
 
         public MainWindow()
         {
@@ -37,7 +35,7 @@ namespace PirateParrot.Installer
         private void BtnNext_Click(object sender, RoutedEventArgs e)
         {
             if (step == 4) { StartInstall(); return; }
-            if (step == 6) { Close(); return; }
+            if (step == 6) { RunIfNeeded(); Close(); return; }
             if (step < 6) ShowStep(step + 1);
         }
 
@@ -63,33 +61,66 @@ namespace PirateParrot.Installer
 
         private void StartInstall()
         {
-            SumPath.Text = "Папка: " + PathBox.Text;
-            SumDesktop.Text = "Ярлык на рабочем столе: " + (ChkDesktop.IsChecked == true ? "да" : "нет");
-            ShowStep(5);
+            installTarget = PathBox.Text.Trim();
+            bool desk = ChkDesktop.IsChecked == true;
+            bool start = ChkStart.IsChecked == true;
 
-            prog = 0;
-            timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
-            timer.Tick += delegate
+            SumPath.Text = "Папка: " + installTarget;
+            SumDesktop.Text = "Ярлык на рабочем столе: " + (desk ? "да" : "нет");
+
+            ShowStep(5);
+            Prog.Value = 0;
+            ProgText.Text = "Подготовка…";
+
+            var task = System.Threading.Tasks.Task.Run(delegate
             {
-                prog += 2;
-                if (prog >= 100)
+                try
                 {
-                    prog = 100;
+                    InstallerEngine.InstallTo(installTarget, delegate (int pct, string status)
+                    {
+                        Dispatcher.BeginInvoke(new Action(delegate
+                        {
+                            Prog.Value = pct;
+                            ProgText.Text = status;
+                        }));
+                    }, desk, start);
+                }
+                catch (Exception ex)
+                {
+                    Dispatcher.BeginInvoke(new Action(delegate { ProgText.Text = "Ошибка: " + ex.Message; }));
+                }
+            });
+
+            task.ContinueWith(delegate
+            {
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
                     Prog.Value = 100;
                     ProgText.Text = "Готово";
-                    timer.Stop();
                     ShowStep(6);
-                }
-                else
+                }));
+            });
+        }
+
+        private void RunIfNeeded()
+        {
+            try
+            {
+                if (ChkRun.IsChecked == true && !string.IsNullOrEmpty(installTarget))
                 {
-                    Prog.Value = prog;
-                    ProgText.Text = prog < 25 ? "Распаковка программы…" :
-                                    prog < 45 ? "Распаковка yt-dlp…" :
-                                    prog < 70 ? "Установка ffmpeg…" :
-                                    prog < 90 ? "Распаковка deno…" : "Создание ярлыков…";
+                    var exe = Path.Combine(installTarget, InstallerEngine.AppExeName);
+                    if (File.Exists(exe))
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = exe,
+                            WorkingDirectory = installTarget,
+                            UseShellExecute = true
+                        });
+                    }
                 }
-            };
-            timer.Start();
+            }
+            catch { }
         }
     }
 }

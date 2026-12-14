@@ -38,3 +38,7 @@ save_path.txt
 
 # temp/diagnostic scripts
 _*.ps1
+
+# installer payload (assembled at build time, not committed)
+src/PirateParrot.Installer/payload/
+src/PirateParrot.Installer/payload.zip
