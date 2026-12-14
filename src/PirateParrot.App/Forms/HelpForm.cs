@@ -29,8 +29,10 @@ namespace PirateParrot.App
             var lblTitle = new Label { Text = heading, Location = new Point(20, 16), Size = new Size(560, 28), Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = C(text), BackColor = C(bg) };
             Controls.Add(lblTitle);
 
-            var lblBody = new Label { Text = body, Location = new Point(20, 52), Size = new Size(560, 556), AutoSize = false, Font = new Font("Segoe UI", 9f), ForeColor = C(text), BackColor = C(bg) };
-            Controls.Add(lblBody);
+            var bodyPanel = new Panel { Location = new Point(20, 52), Size = new Size(560, 556), AutoScroll = true, BackColor = C(bg) };
+            Controls.Add(bodyPanel);
+            var lblBody = new Label { Text = body, Location = new Point(0, 0), AutoSize = true, MaximumSize = new Size(525, 0), Font = new Font("Segoe UI", 9f), ForeColor = C(text), BackColor = C(bg) };
+            bodyPanel.Controls.Add(lblBody);
 
             var btnClose = new RoundButton { Text = "Закрыть", Location = new Point(240, 612), Size = new Size(120, 38), FillColor = C(btnFill), BorderColor = C(btnBorder), TextColor = C(text), HoverFill = C(btnHover), PressedFill = C(btnPressed), BackColor = C(bg) };
             btnClose.Click += delegate { Close(); };

@@ -46,8 +46,8 @@ namespace PirateParrot.App
             Controls.Add(cardTime);
             rbMode1 = new RadioButton { Text = "Начало + Длительность", AutoSize = true, Location = new Point(18, 32), Checked = timeMode != 2 };
             rbMode2 = new RadioButton { Text = "От и До (точные таймкоды)", AutoSize = true, Location = new Point(18, 92), Checked = timeMode == 2 };
-            hint1 = new Label { Text = "Задаётся точка старта и длина отрезка; время окончания считается автоматически (по умолчанию).", Location = new Point(40, 56), Size = new Size(520, 20), Font = new Font("Segoe UI", 8.5f) };
-            hint2 = new Label { Text = "Задаётся начало и конец; длительность фрагмента считается автоматически.", Location = new Point(40, 116), Size = new Size(520, 20), Font = new Font("Segoe UI", 8.5f) };
+            hint1 = new Label { Text = "Задаётся точка старта и длина отрезка; время окончания считается автоматически (по умолчанию).", Location = new Point(40, 56), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
+            hint2 = new Label { Text = "Задаётся начало и конец; длительность фрагмента считается автоматически.", Location = new Point(40, 116), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
             cardTime.Controls.AddRange(new Control[] { rbMode1, hint1, rbMode2, hint2 });
 
             btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 386), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };

@@ -164,11 +164,11 @@ namespace PirateParrot.App
             panelAudioCut.Controls.Add(audioDurationLabel);
             btnAudioGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(735, 0), Size = new Size(170, 25) };
             panelAudioCut.Controls.Add(btnAudioGetDur);
-            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(85, 30), Size = new Size(155, 20) };
+            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(85, 28), Size = new Size(155, 20) };
             panelAudioCut.Controls.Add(lblAudioEndTimeTitle);
-            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(245, 30), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(245, 28), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelAudioCut.Controls.Add(audioEndTimeLabel);
-            lblAudioCutHint = new Label { Text = "", Location = new Point(0, 52), Size = new Size(930, 30) };
+            lblAudioCutHint = new Label { Text = "", Location = new Point(0, 50), Size = new Size(930, 32) };
             panelAudioCut.Controls.Add(lblAudioCutHint);
 
             panelMode4 = new Panel { Dock = DockStyle.Fill, Visible = false };
@@ -384,10 +384,9 @@ namespace PirateParrot.App
         private void UpdateTimerHints()
         {
             bool fromTo = timeMode == 2;
-            string common = "Подсказка одинакова для режимов 3 и 4: в режиме 4 вырезается видео (MP4), в режиме 3 — звук (MP3).";
             string text = fromTo
-                ? "Начало (От) — момент старта фрагмента, Конец (До) — момент окончания. 00:00:00 в «Конец (До)» = до конца видео.\r\n" + common
-                : "Начало — момент, с которого начинается фрагмент. Длительность — сколько секунд отрезать от него (00:00:00 = до конца видео).\r\n" + common;
+                ? "«Начало (От)» — с какой секунды начинается фрагмент, «Конец (До)» — по какую секунду. Пример: От 00:10:00, До 00:12:00 → длительность фрагмента 00:02:00. Если Конец 00:00:00 — до конца видео."
+                : "«Начало» — с какой секунды начинается фрагмент, «Длительность» — сколько секунд от этого момента отрезать. Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок 00:10:00–00:12:00. Если Длительность 00:00:00 — до конца видео.";
             if (lblMode4Hint != null) lblMode4Hint.Text = text;
             if (lblAudioCutHint != null) lblAudioCutHint.Text = text;
         }
