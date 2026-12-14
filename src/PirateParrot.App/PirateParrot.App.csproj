@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>PirateParrotDownloader</AssemblyName>
+    <RootNamespace>PirateParrot.App</RootNamespace>
+    <Version>0.0.31</Version>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+</Project>
