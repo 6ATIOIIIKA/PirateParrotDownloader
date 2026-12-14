@@ -34,7 +34,7 @@ namespace PirateParrot.App
                 if (File.Exists(AppPaths.ThemeFile)) return File.ReadAllText(AppPaths.ThemeFile).Trim() == "1";
             }
             catch { }
-            return false;
+            return true; // тема по умолчанию — тёмная
         }
 
         public static void SaveTheme(bool dark)

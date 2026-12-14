@@ -59,6 +59,12 @@ namespace PirateParrot.App
             timeMode = Settings.LoadTimeMode();
             ApplyTimeModeLabels();
 
+            if (string.IsNullOrWhiteSpace(folderBox.Text))
+            {
+                WriteLogBig("!!! ПАПКА СОХРАНЕНИЯ МУЛЬТИМЕДИА НЕ ВЫБРАНА !!!", "OrangeRed");
+                WriteLogBig("НАЖМИ «ОБЗОР...» И ВЫБЕРИ ИЛИ СОЗДАЙ ПАПКУ ДЛЯ СОХРАНЕНИЯ ФАЙЛОВ.", "OrangeRed");
+            }
+
             btnStart.Click += delegate { DoStart(); };
             btnCancel.Click += delegate { if (operationInProgress) { cancelRequested = true; SetStatus("Отмена..."); WriteLog("Запрошена отмена...", "DarkGreen"); } };
             btnGetDur.Click += delegate { FetchDuration(btnGetDur); };
@@ -462,8 +468,35 @@ namespace PirateParrot.App
             if (logBox.IsDisposed) return;
             logBox.SelectionStart = logBox.TextLength;
             logBox.SelectionLength = 0;
+            logBox.SelectionFont = logBox.Font;
             logBox.SelectionColor = LogColor(colorName);
             logBox.AppendText(text + "\r\n");
+            logBox.ScrollToCaret();
+        }
+
+        private void WriteLogBig(string text, string colorName)
+        {
+            if (logBox == null || logBox.IsDisposed) return;
+            if (text == null) text = "";
+            if (logBox.InvokeRequired)
+            {
+                logBox.BeginInvoke((Action)delegate { AppendLogBig(text, colorName); });
+            }
+            else AppendLogBig(text, colorName);
+        }
+
+        private void AppendLogBig(string text, string colorName)
+        {
+            if (logBox.IsDisposed) return;
+            var bigFont = new Font(logBox.Font.FontFamily, 13f, FontStyle.Bold);
+            logBox.SelectionStart = logBox.TextLength;
+            logBox.SelectionLength = 0;
+            logBox.SelectionFont = bigFont;
+            logBox.SelectionColor = LogColor(colorName);
+            logBox.AppendText(text + "\r\n");
+            logBox.SelectionStart = logBox.TextLength;
+            logBox.SelectionLength = 0;
+            logBox.SelectionFont = logBox.Font;
             logBox.ScrollToCaret();
         }
 
