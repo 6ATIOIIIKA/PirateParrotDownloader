@@ -15,7 +15,7 @@ namespace PirateParrot.App
         private TextBox urlBox, folderBox;
         private RoundButton btnPaste, btnBrowse, btnStart, btnCancel, btnSettings, btnHelp, btnDonate, btnExit;
         private RoundButton btnGetDur, btnAudioGetDur;
-        private Label lblUrl, lblFolder, lblSeg, lblSegHint, lblMode2Hint, lblMode3Hint, lblMode4Hint;
+        private Label lblUrl, lblFolder, lblSeg, lblSegHint, lblMode2Hint, lblMode3Hint, lblMode4Hint, lblAudioCutHint;
         private Label lblStart, lblDur, lblTotalDur, lblEndTimeTitle, durationLabel, endTimeLabel;
         private Label lblAudioStart, lblAudioDur, lblAudioTotalDur, lblAudioEndTimeTitle, audioDurationLabel, audioEndTimeLabel;
         private Label statusLabel;
@@ -95,7 +95,7 @@ namespace PirateParrot.App
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             tableMode.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-            var flowMode = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Margin = new Padding(0) };
+            var flowMode = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Margin = new Padding(0) };
             radioMode1 = MakeModeRadio("1. Скачать видео целиком", true);
             radioMode2 = MakeModeRadio("2. Скачать и нарезать на части", false);
             radioMode3 = MakeModeRadio("3. Скачать только звук (MP3)", false);
@@ -104,7 +104,7 @@ namespace PirateParrot.App
             flowMode.Controls.Add(radioMode2);
             flowMode.Controls.Add(radioMode3);
             flowMode.Controls.Add(radioMode4);
-            btnSettings = new RoundButton { Text = "⚙", Size = new Size(46, 30), Font = new Font("Segoe UI", 11f, FontStyle.Bold), Margin = new Padding(0, 2, 0, 0) };
+            btnSettings = new RoundButton { Text = "⚙", Size = new Size(46, 30), Font = new Font("Segoe UI", 11f, FontStyle.Bold), Anchor = AnchorStyles.Right, Margin = new Padding(0) };
             tableMode.Controls.Add(flowMode, 0, 0);
             tableMode.Controls.Add(btnSettings, 1, 0);
             groupMode.Controls.Add(tableMode);
@@ -144,11 +144,11 @@ namespace PirateParrot.App
 
             panelMode3 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode3);
-            chkAudioCut = new CheckBox { Text = "Вырезать только фрагмент (по таймкоду)", Location = new Point(15, 25), Size = new Size(280, 22) };
+            chkAudioCut = new CheckBox { Text = "Вырезать только фрагмент (по таймкоду)", Location = new Point(15, 4), Size = new Size(280, 22) };
             panelMode3.Controls.Add(chkAudioCut);
-            lblMode3Hint = new Label { Text = "Режим 3: скачивание только звука и конвертация в MP3.", Location = new Point(15, 55), Size = new Size(900, 40) };
+            lblMode3Hint = new Label { Text = "Режим 3: скачивание только звука и конвертация в MP3.", Location = new Point(15, 34), Size = new Size(900, 40) };
             panelMode3.Controls.Add(lblMode3Hint);
-            panelAudioCut = new Panel { Location = new Point(15, 55), Size = new Size(930, 80), Visible = false };
+            panelAudioCut = new Panel { Location = new Point(15, 30), Size = new Size(930, 82), Visible = false };
             panelMode3.Controls.Add(panelAudioCut);
             lblAudioStart = new Label { Text = "Начало:", Location = new Point(0, 3), Size = new Size(85, 20) };
             panelAudioCut.Controls.Add(lblAudioStart);
@@ -164,32 +164,34 @@ namespace PirateParrot.App
             panelAudioCut.Controls.Add(audioDurationLabel);
             btnAudioGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(735, 0), Size = new Size(170, 25) };
             panelAudioCut.Controls.Add(btnAudioGetDur);
-            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(85, 35), Size = new Size(155, 20) };
+            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(85, 30), Size = new Size(155, 20) };
             panelAudioCut.Controls.Add(lblAudioEndTimeTitle);
-            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(245, 35), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(245, 30), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelAudioCut.Controls.Add(audioEndTimeLabel);
+            lblAudioCutHint = new Label { Text = "", Location = new Point(0, 52), Size = new Size(930, 30) };
+            panelAudioCut.Controls.Add(lblAudioCutHint);
 
             panelMode4 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode4);
-            lblStart = new Label { Text = "Начало:", Location = new Point(15, 30), Size = new Size(85, 20) };
+            lblStart = new Label { Text = "Начало:", Location = new Point(15, 9), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblStart);
-            startTime = NewTimeInput(100, 27);
+            startTime = NewTimeInput(100, 6);
             panelMode4.Controls.Add(startTime.Panel);
-            lblDur = new Label { Text = "Длительность:", Location = new Point(250, 30), Size = new Size(85, 20) };
+            lblDur = new Label { Text = "Длительность:", Location = new Point(250, 9), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblDur);
-            durTime = NewTimeInput(335, 27);
+            durTime = NewTimeInput(335, 6);
             panelMode4.Controls.Add(durTime.Panel);
-            lblTotalDur = new Label { Text = "Длительность видео:", Location = new Point(490, 30), Size = new Size(125, 20) };
+            lblTotalDur = new Label { Text = "Длительность видео:", Location = new Point(490, 9), Size = new Size(125, 20) };
             panelMode4.Controls.Add(lblTotalDur);
-            durationLabel = new Label { Text = "--:--:--", Location = new Point(620, 30), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
+            durationLabel = new Label { Text = "--:--:--", Location = new Point(620, 9), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
             panelMode4.Controls.Add(durationLabel);
-            btnGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(750, 26), Size = new Size(170, 27) };
+            btnGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(750, 5), Size = new Size(170, 27) };
             panelMode4.Controls.Add(btnGetDur);
-            lblEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(100, 60), Size = new Size(155, 20) };
+            lblEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(100, 36), Size = new Size(155, 20) };
             panelMode4.Controls.Add(lblEndTimeTitle);
-            endTimeLabel = new Label { Text = "До конца видео", Location = new Point(260, 60), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            endTimeLabel = new Label { Text = "До конца видео", Location = new Point(260, 36), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelMode4.Controls.Add(endTimeLabel);
-            lblMode4Hint = new Label { Text = "Начало — с какой секунды. Длительность — сколько качать ОТ начала.", Location = new Point(15, 90), Size = new Size(930, 40) };
+            lblMode4Hint = new Label { Text = "", Location = new Point(15, 62), Size = new Size(930, 44) };
             panelMode4.Controls.Add(lblMode4Hint);
 
             progressBar = new RoundProgress { Location = new Point(12, 342), Size = new Size(960, 22), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Minimum = 0, Maximum = 100 };
@@ -249,23 +251,33 @@ namespace PirateParrot.App
 РЕЖИМ 1 — Скачать видео целиком
 Один готовый MP4 в лучшем качестве, без параметров.
 Суффикс [дата-время] добавляется в имя автоматически.
-Пример: вставил ссылку, нажал «Старт», получил видеофайл.
-(Этот режим не режет видео.)
 
 РЕЖИМ 2 — Скачать и нарезать на части
-Качает целиком и делит на равные куски по заданной длине.
-Задаёшь длину куска (ЧЧ:ММ:СС), по умолчанию 00:20:00.
+Скачивает целиком и делит на равные куски по заданной длине.
+Длина куска задаётся в формате ЧЧ:ММ:СС, по умолчанию 00:20:00.
 Пример: 00:05:00 → куски по 5 минут; потом предложит удалить исходник.
 
 РЕЖИМ 3 — Скачать только звук (MP3)
-Качает только аудио и конвертирует в MP3.
-Опция «Вырезать только фрагмент»: задай Начало и Длительность.
-Пример: Начало 00:01:00, Длительность 00:00:30 → MP3 на 30 секунд с 1-й минуты.
+Скачивает только аудио и конвертирует в MP3.
+Опция «Вырезать только фрагмент (по таймкоду)» вырезает только нужный кусок звука.
 
 РЕЖИМ 4 — Скачать фрагмент по таймкоду
-Качает только выбранный отрезок видео (MP4).
-Параметры: «Начало» и «Длительность» (сколько качать ОТ начала).
-Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок 10:00–12:00.
+Скачивает только выбранный по таймкодам отрезок видео (MP4).
+
+ТАЙМКОДЫ (режимы 3 и 4)
+Формат ввода выбирается в настройках (кнопка ⚙ справа от выбора режима):
+• «Начало + Длительность» — задаёшь начало и длительность, конец считается автоматически.
+• «От и До» — задаёшь начало и конец, длительность считается автоматически.
+00:00:00 в «Конец (До)» или «Длительность» = до конца видео.
+Кнопка «Узнать длительность» показывает длину видео для удобного выбора таймкодов.
+Подсказка под таймерами одна и та же для обоих режимов: в режиме 4 вырезается видео (MP4), в режиме 3 — звук (MP3).
+
+НАСТРОЙКИ (кнопка ⚙ справа от выбора режима)
+• Светлая или тёмная тема.
+• Формат ввода таймкодов: «Начало + Длительность» или «От и До».
+
+ПАПКА СОХРАНЕНИЯ
+В самом начале выбери папку для сохранения (кнопка «Обзор…»). Если папка не выбрана — программа напомнит об этом крупным текстом в окне логов.
 
 ОБЩЕЕ
 1. Вставь ссылку (кнопка «Вставить»).
@@ -273,9 +285,8 @@ namespace PirateParrot.App
 3. Выбери режим и параметры.
 4. Нажми «Старт».
 При обрывах программа сама перебирает клиенты YouTube.
-«Узнать длительность» показывает длину видео.
 
-Автор: 6ATIOIIIKA";
+Телеграм: @Ruslan_6ATIOIIIKA";
                 using (var h = new HelpForm("Справка по режимам", help)) h.ShowDialog(this);
             };
             btnDonate.Click += delegate { using (var d = new DonateForm()) d.ShowDialog(this); };
@@ -365,11 +376,20 @@ namespace PirateParrot.App
             lblAudioStart.Text = fromTo ? "Начало (От):" : "Начало:";
             lblAudioDur.Text = fromTo ? "Конец (До):" : "Длительность:";
             lblAudioEndTimeTitle.Text = fromTo ? "Длительность фрагмента:" : "Конец фрагмента:";
-            lblMode4Hint.Text = fromTo
-                ? "Начало (От) и Конец (До) — точные таймкоды. 00:00:00 в «Конец (До)» = до конца видео."
-                : "Начало — с какой секунды. Длительность — сколько качать ОТ начала.";
+            UpdateTimerHints();
             UpdateEndTimeLabel(startTime, durTime, endTimeLabel);
             UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel);
+        }
+
+        private void UpdateTimerHints()
+        {
+            bool fromTo = timeMode == 2;
+            string common = "Подсказка одинакова для режимов 3 и 4: в режиме 4 вырезается видео (MP4), в режиме 3 — звук (MP3).";
+            string text = fromTo
+                ? "Начало (От) — момент старта фрагмента, Конец (До) — момент окончания. 00:00:00 в «Конец (До)» = до конца видео.\r\n" + common
+                : "Начало — момент, с которого начинается фрагмент. Длительность — сколько секунд отрезать от него (00:00:00 = до конца видео).\r\n" + common;
+            if (lblMode4Hint != null) lblMode4Hint.Text = text;
+            if (lblAudioCutHint != null) lblAudioCutHint.Text = text;
         }
 
         private bool TryGetInterval(TimeBox startBox, TimeBox secondBox, out int sStart, out int sEnd, out int durSec, out string startFmt, out string endFmt)
