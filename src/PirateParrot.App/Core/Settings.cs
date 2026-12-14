@@ -41,5 +41,24 @@ namespace PirateParrot.App
         {
             try { File.WriteAllText(AppPaths.ThemeFile, dark ? "1" : "0"); } catch { }
         }
+
+        public static int LoadTimeMode()
+        {
+            try
+            {
+                if (File.Exists(AppPaths.TimeModeFile))
+                {
+                    var t = File.ReadAllText(AppPaths.TimeModeFile).Trim();
+                    if (t == "2") return 2;
+                }
+            }
+            catch { }
+            return 1;
+        }
+
+        public static void SaveTimeMode(int mode)
+        {
+            try { File.WriteAllText(AppPaths.TimeModeFile, mode == 2 ? "2" : "1"); } catch { }
+        }
     }
 }

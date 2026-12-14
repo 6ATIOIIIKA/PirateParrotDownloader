@@ -1,0 +1,125 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace PirateParrot.App
+{
+    public class SettingsForm : Form
+    {
+        public int ResultTimeMode = 1;
+        public bool ResultDark;
+        public bool Saved;
+
+        private readonly Action<bool> previewTheme;
+        private RadioButton rbLight, rbDark, rbMode1, rbMode2;
+        private RoundCard cardLook, cardTime;
+        private RoundButton btnSave, btnCancel;
+        private Label lblTitle, hint1, hint2;
+
+        public SettingsForm(int timeMode, bool isDark, Action<bool> previewTheme)
+        {
+            this.previewTheme = previewTheme;
+            ResultTimeMode = timeMode;
+            ResultDark = isDark;
+
+            Text = "Настройки";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(600, 432);
+            Font = new Font("Segoe UI", 9f);
+            try { var ic = Res.Icon("parrot_head.ico"); if (ic != null) Icon = ic; } catch { }
+
+            lblTitle = new Label { Text = "Настройки", Location = new Point(18, 14), Size = new Size(300, 26), Font = new Font("Segoe UI", 14f, FontStyle.Bold) };
+            Controls.Add(lblTitle);
+
+            cardLook = new RoundCard { Text = "Оформление", Location = new Point(14, 50), Size = new Size(572, 96) };
+            Controls.Add(cardLook);
+            rbLight = new RadioButton { Text = "Светлая тема", AutoSize = true, Location = new Point(18, 32), Checked = !isDark };
+            rbDark = new RadioButton { Text = "Тёмная тема", AutoSize = true, Location = new Point(150, 32), Checked = isDark };
+            cardLook.Controls.Add(rbLight);
+            cardLook.Controls.Add(rbDark);
+
+            cardTime = new RoundCard { Text = "Формат ввода временных рамок (режимы 3 и 4)", Location = new Point(14, 160), Size = new Size(572, 190) };
+            Controls.Add(cardTime);
+            rbMode1 = new RadioButton { Text = "Начало + Длительность", AutoSize = true, Location = new Point(18, 32), Checked = timeMode != 2 };
+            rbMode2 = new RadioButton { Text = "От и До (точные таймкоды)", AutoSize = true, Location = new Point(18, 92), Checked = timeMode == 2 };
+            hint1 = new Label { Text = "Задаётся точка старта и длина отрезка; время окончания считается автоматически (по умолчанию).", Location = new Point(40, 56), Size = new Size(520, 20), Font = new Font("Segoe UI", 8.5f) };
+            hint2 = new Label { Text = "Задаётся начало и конец; длительность фрагмента считается автоматически.", Location = new Point(40, 116), Size = new Size(520, 20), Font = new Font("Segoe UI", 8.5f) };
+            cardTime.Controls.AddRange(new Control[] { rbMode1, hint1, rbMode2, hint2 });
+
+            btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 386), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(490, 386), Size = new Size(96, 36) };
+            Controls.Add(btnSave);
+            Controls.Add(btnCancel);
+            AcceptButton = btnSave;
+            CancelButton = btnCancel;
+
+            rbLight.CheckedChanged += delegate { if (rbLight.Checked) Preview(false); };
+            rbDark.CheckedChanged += delegate { if (rbDark.Checked) Preview(true); };
+            btnSave.Click += delegate { Save(); };
+            btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
+
+            ApplyLocalTheme(isDark);
+        }
+
+        private void Preview(bool d)
+        {
+            ResultDark = d;
+            ApplyLocalTheme(d);
+            if (previewTheme != null) previewTheme(d);
+        }
+
+        private void Save()
+        {
+            ResultDark = rbDark.Checked;
+            ResultTimeMode = rbMode2.Checked ? 2 : 1;
+            Saved = true;
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        private static Color C(string hex) { return ColorTranslator.FromHtml(hex); }
+
+        private void ApplyLocalTheme(bool d)
+        {
+            Color bg = C(d ? "#0F1419" : "#F4F6F8");
+            Color card = C(d ? "#1A2129" : "#FFFFFF");
+            Color border = C(d ? "#2A343D" : "#E4E8EC");
+            Color text = C(d ? "#E6EDF3" : "#1F2A33");
+            Color muted = C(d ? "#8B98A5" : "#6B7885");
+            Color btnFill = C(d ? "#232C35" : "#EDF1F4");
+            Color btnBorder = C(d ? "#33404B" : "#D9E0E6");
+            Color btnHover = C(d ? "#2C3742" : "#E2E9EE");
+            Color btnPressed = C(d ? "#1B232B" : "#D3DDE4");
+            Color accent = C(d ? "#12B27E" : "#0FA86A");
+            Color accentHover = C(d ? "#3ED39F" : "#22C786");
+            Color accentPressed = C(d ? "#0C8A61" : "#0A8A57");
+
+            BackColor = bg;
+            lblTitle.BackColor = bg;
+            lblTitle.ForeColor = text;
+
+            cardLook.CardColor = card; cardLook.BorderColor = border; cardLook.TitleColor = muted; cardLook.BackColor = card; cardLook.Invalidate();
+            cardTime.CardColor = card; cardTime.BorderColor = border; cardTime.TitleColor = muted; cardTime.BackColor = card; cardTime.Invalidate();
+
+            foreach (Control r in new Control[] { rbLight, rbDark, rbMode1, rbMode2 })
+            {
+                r.BackColor = card;
+                r.ForeColor = text;
+            }
+            hint1.BackColor = card; hint1.ForeColor = muted;
+            hint2.BackColor = card; hint2.ForeColor = muted;
+
+            btnSave.FillColor = accent; btnSave.BorderColor = accent; btnSave.TextColor = Color.White;
+            btnSave.HoverFill = accentHover; btnSave.PressedFill = accentPressed; btnSave.BackColor = bg; btnSave.Invalidate();
+
+            btnCancel.FillColor = btnFill; btnCancel.BorderColor = btnBorder; btnCancel.TextColor = text;
+            btnCancel.HoverFill = btnHover; btnCancel.PressedFill = btnPressed; btnCancel.BackColor = bg; btnCancel.Invalidate();
+
+            Invalidate(true);
+        }
+    }
+}

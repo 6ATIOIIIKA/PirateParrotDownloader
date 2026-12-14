@@ -13,7 +13,7 @@ namespace PirateParrot.App
         private RoundCard groupMode, groupIO, groupParams;
         private RadioButton radioMode1, radioMode2, radioMode3, radioMode4;
         private TextBox urlBox, folderBox;
-        private RoundButton btnPaste, btnBrowse, btnStart, btnCancel, btnTheme, btnHelp, btnDonate, btnExit;
+        private RoundButton btnPaste, btnBrowse, btnStart, btnCancel, btnSettings, btnHelp, btnDonate, btnExit;
         private RoundButton btnGetDur, btnAudioGetDur;
         private Label lblUrl, lblFolder, lblSeg, lblSegHint, lblMode2Hint, lblMode3Hint, lblMode4Hint;
         private Label lblStart, lblDur, lblTotalDur, lblEndTimeTitle, durationLabel, endTimeLabel;
@@ -25,6 +25,7 @@ namespace PirateParrot.App
         private RoundProgress progressBar;
         private TimeBox segTime, startTime, durTime, audioStartTime, audioDurTime;
         private bool dark;
+        private int timeMode = 1;
 
         // Логика
         private string saveDir;
@@ -55,6 +56,8 @@ namespace PirateParrot.App
             ytdlp = new YtDlpHelper(AppPaths.YtDlp, t => WriteLog(t), SetStatus, UpdateProgress, () => cancelRequested);
             var savedPath = Settings.LoadSavePath();
             if (savedPath != null) folderBox.Text = savedPath;
+            timeMode = Settings.LoadTimeMode();
+            ApplyTimeModeLabels();
 
             btnStart.Click += delegate { DoStart(); };
             btnCancel.Click += delegate { if (operationInProgress) { cancelRequested = true; SetStatus("Отмена..."); WriteLog("Запрошена отмена...", "DarkGreen"); } };
@@ -82,13 +85,25 @@ namespace PirateParrot.App
         {
             groupMode = new RoundCard { Text = "Режим", Location = new Point(12, 12), Size = new Size(960, 60), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupMode);
-            radioMode1 = MakeRadio("1. Скачать видео целиком", 15, true);
-            radioMode2 = MakeRadio("2. Скачать и нарезать на части", 255, false);
-            radioMode3 = MakeRadio("3. Скачать только звук (MP3)", 485, false);
-            radioMode4 = MakeRadio("4. Скачать фрагмент по таймкоду", 715, false);
-            groupMode.Controls.AddRange(new Control[] { radioMode1, radioMode2, radioMode3, radioMode4 });
+            var tableMode = new TableLayoutPanel { Location = new Point(10, 22), Size = new Size(940, 34), ColumnCount = 2, RowCount = 1, BackColor = Color.White, Margin = new Padding(0) };
+            tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tableMode.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            var flowMode = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Margin = new Padding(0) };
+            radioMode1 = MakeModeRadio("1. Скачать видео целиком", true);
+            radioMode2 = MakeModeRadio("2. Скачать и нарезать на части", false);
+            radioMode3 = MakeModeRadio("3. Скачать только звук (MP3)", false);
+            radioMode4 = MakeModeRadio("4. Скачать фрагмент по таймкоду", false);
+            flowMode.Controls.Add(radioMode1);
+            flowMode.Controls.Add(radioMode2);
+            flowMode.Controls.Add(radioMode3);
+            flowMode.Controls.Add(radioMode4);
+            btnSettings = new RoundButton { Text = "⚙", Size = new Size(46, 30), Font = new Font("Segoe UI", 11f, FontStyle.Bold), Margin = new Padding(0, 2, 0, 0) };
+            tableMode.Controls.Add(flowMode, 0, 0);
+            tableMode.Controls.Add(btnSettings, 1, 0);
+            groupMode.Controls.Add(tableMode);
 
-            groupIO = new RoundCard { Text = "Ссылка и папка", Location = new Point(12, 82), Size = new Size(960, 100), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            groupIO = new RoundCard { Text = "Источник и папка сохранения", Location = new Point(12, 82), Size = new Size(960, 100), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupIO);
             lblUrl = new Label { Text = "Ссылка:", Location = new Point(15, 27), Size = new Size(60, 20) };
             groupIO.Controls.Add(lblUrl);
@@ -96,9 +111,9 @@ namespace PirateParrot.App
             groupIO.Controls.Add(urlBox);
             btnPaste = new RoundButton { Text = "Вставить", Location = new Point(850, 23), Size = new Size(95, 27), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             groupIO.Controls.Add(btnPaste);
-            lblFolder = new Label { Text = "Папка:", Location = new Point(15, 63), Size = new Size(60, 20) };
+            lblFolder = new Label { Text = "Сохранять в:", Location = new Point(15, 63), Size = new Size(95, 20) };
             groupIO.Controls.Add(lblFolder);
-            folderBox = new TextBox { Location = new Point(80, 60), Size = new Size(760, 25), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Segoe UI", 9f) };
+            folderBox = new TextBox { Location = new Point(115, 60), Size = new Size(725, 25), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Segoe UI", 9f) };
             groupIO.Controls.Add(folderBox);
             btnBrowse = new RoundButton { Text = "Обзор...", Location = new Point(850, 59), Size = new Size(95, 27), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             groupIO.Controls.Add(btnBrowse);
@@ -129,44 +144,44 @@ namespace PirateParrot.App
             panelMode3.Controls.Add(lblMode3Hint);
             panelAudioCut = new Panel { Location = new Point(15, 55), Size = new Size(930, 80), Visible = false };
             panelMode3.Controls.Add(panelAudioCut);
-            lblAudioStart = new Label { Text = "Начало:", Location = new Point(0, 3), Size = new Size(50, 20) };
+            lblAudioStart = new Label { Text = "Начало:", Location = new Point(0, 3), Size = new Size(85, 20) };
             panelAudioCut.Controls.Add(lblAudioStart);
-            audioStartTime = NewTimeInput(55, 0);
+            audioStartTime = NewTimeInput(85, 0);
             panelAudioCut.Controls.Add(audioStartTime.Panel);
-            lblAudioDur = new Label { Text = "Длительность:", Location = new Point(215, 3), Size = new Size(85, 20) };
+            lblAudioDur = new Label { Text = "Длительность:", Location = new Point(235, 3), Size = new Size(85, 20) };
             panelAudioCut.Controls.Add(lblAudioDur);
-            audioDurTime = NewTimeInput(305, 0);
+            audioDurTime = NewTimeInput(320, 0);
             panelAudioCut.Controls.Add(audioDurTime.Panel);
-            lblAudioTotalDur = new Label { Text = "Длительность видео:", Location = new Point(465, 3), Size = new Size(130, 20) };
+            lblAudioTotalDur = new Label { Text = "Длительность видео:", Location = new Point(475, 3), Size = new Size(125, 20) };
             panelAudioCut.Controls.Add(lblAudioTotalDur);
-            audioDurationLabel = new Label { Text = "--:--:--", Location = new Point(595, 3), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
+            audioDurationLabel = new Label { Text = "--:--:--", Location = new Point(605, 3), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
             panelAudioCut.Controls.Add(audioDurationLabel);
             btnAudioGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(735, 0), Size = new Size(170, 25) };
             panelAudioCut.Controls.Add(btnAudioGetDur);
-            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(55, 35), Size = new Size(105, 20) };
+            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(85, 35), Size = new Size(155, 20) };
             panelAudioCut.Controls.Add(lblAudioEndTimeTitle);
-            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(165, 35), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(245, 35), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelAudioCut.Controls.Add(audioEndTimeLabel);
 
             panelMode4 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode4);
-            lblStart = new Label { Text = "Начало:", Location = new Point(15, 30), Size = new Size(50, 20) };
+            lblStart = new Label { Text = "Начало:", Location = new Point(15, 30), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblStart);
-            startTime = NewTimeInput(70, 27);
+            startTime = NewTimeInput(100, 27);
             panelMode4.Controls.Add(startTime.Panel);
-            lblDur = new Label { Text = "Длительность:", Location = new Point(230, 30), Size = new Size(85, 20) };
+            lblDur = new Label { Text = "Длительность:", Location = new Point(250, 30), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblDur);
-            durTime = NewTimeInput(320, 27);
+            durTime = NewTimeInput(335, 27);
             panelMode4.Controls.Add(durTime.Panel);
-            lblTotalDur = new Label { Text = "Длительность видео:", Location = new Point(480, 30), Size = new Size(130, 20) };
+            lblTotalDur = new Label { Text = "Длительность видео:", Location = new Point(490, 30), Size = new Size(125, 20) };
             panelMode4.Controls.Add(lblTotalDur);
-            durationLabel = new Label { Text = "--:--:--", Location = new Point(610, 30), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
+            durationLabel = new Label { Text = "--:--:--", Location = new Point(620, 30), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
             panelMode4.Controls.Add(durationLabel);
             btnGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(750, 26), Size = new Size(170, 27) };
             panelMode4.Controls.Add(btnGetDur);
-            lblEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(70, 60), Size = new Size(105, 20) };
+            lblEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(100, 60), Size = new Size(155, 20) };
             panelMode4.Controls.Add(lblEndTimeTitle);
-            endTimeLabel = new Label { Text = "До конца видео", Location = new Point(180, 60), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            endTimeLabel = new Label { Text = "До конца видео", Location = new Point(260, 60), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelMode4.Controls.Add(endTimeLabel);
             lblMode4Hint = new Label { Text = "Начало — с какой секунды. Длительность — сколько качать ОТ начала.", Location = new Point(15, 90), Size = new Size(930, 40) };
             panelMode4.Controls.Add(lblMode4Hint);
@@ -182,11 +197,10 @@ namespace PirateParrot.App
 
             btnStart = new RoundButton { Text = "Старт", Location = new Point(12, 625), Size = new Size(200, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 10f, FontStyle.Bold) };
             btnCancel = new RoundButton { Text = "Отмена", Location = new Point(230, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Enabled = false };
-            btnTheme = new RoundButton { Text = "Тёмная тема", Location = new Point(395, 625), Size = new Size(200, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-            btnHelp = new RoundButton { Text = "?", Location = new Point(605, 625), Size = new Size(50, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 12f, FontStyle.Bold) };
-            btnDonate = new RoundButton { Text = "☕ Поддержать", Location = new Point(662, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnHelp = new RoundButton { Text = "?", Location = new Point(395, 625), Size = new Size(50, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 12f, FontStyle.Bold) };
+            btnDonate = new RoundButton { Text = "☕ Поддержать", Location = new Point(452, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
             btnExit = new RoundButton { Text = "Выход", Location = new Point(822, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
-            Controls.AddRange(new Control[] { btnStart, btnCancel, btnTheme, btnHelp, btnDonate, btnExit });
+            Controls.AddRange(new Control[] { btnStart, btnCancel, btnHelp, btnDonate, btnExit });
 
             radioMode1.CheckedChanged += delegate { UpdateModePanels(); };
             radioMode2.CheckedChanged += delegate { UpdateModePanels(); };
@@ -208,7 +222,7 @@ namespace PirateParrot.App
 
             chkAudioCut.CheckedChanged += delegate { panelAudioCut.Visible = chkAudioCut.Checked; lblMode3Hint.Visible = !chkAudioCut.Checked; };
 
-            btnTheme.Click += delegate { dark = !dark; ApplyTheme(dark); Settings.SaveTheme(dark); };
+            btnSettings.Click += delegate { OpenSettings(); };
             btnExit.Click += delegate
             {
                 if (operationInProgress && !cancelRequested)
@@ -261,9 +275,9 @@ namespace PirateParrot.App
             btnDonate.Click += delegate { using (var d = new DonateForm()) d.ShowDialog(this); };
         }
 
-        private RadioButton MakeRadio(string text, int x, bool isChecked)
+        private RadioButton MakeModeRadio(string text, bool isChecked)
         {
-            return new RadioButton { Text = text, Location = new Point(x, 25), Size = new Size(235, 22), Checked = isChecked };
+            return new RadioButton { Text = text, AutoSize = true, Checked = isChecked, Margin = new Padding(0, 0, 16, 0) };
         }
 
         private class TimeBox
@@ -314,19 +328,96 @@ namespace PirateParrot.App
             return string.Format("{0:D2}:{1:D2}:{2:D2}", h, m, s);
         }
 
-        private void UpdateEndTimeLabel(TimeBox start, TimeBox dur, Label endLabel)
+        private void UpdateEndTimeLabel(TimeBox start, TimeBox second, Label valueLabel)
         {
             int s = TimeValue(start);
-            int d = TimeValue(dur);
-            if (d <= 0)
+            int v = TimeValue(second);
+            if (v <= 0)
             {
-                endLabel.Text = "До конца видео";
-                endLabel.ForeColor = Color.DimGray;
+                valueLabel.Text = "До конца видео";
+                valueLabel.ForeColor = Color.DimGray;
+            }
+            else if (timeMode == 2)
+            {
+                int dur = v - s;
+                if (dur <= 0) { valueLabel.Text = "00:00:00"; valueLabel.ForeColor = Color.Red; }
+                else { valueLabel.Text = FormatTime(dur); valueLabel.ForeColor = Color.Green; }
             }
             else
             {
-                endLabel.Text = FormatTime(s + d);
-                endLabel.ForeColor = Color.Green;
+                valueLabel.Text = FormatTime(s + v);
+                valueLabel.ForeColor = Color.Green;
+            }
+        }
+
+        private void ApplyTimeModeLabels()
+        {
+            bool fromTo = timeMode == 2;
+            lblStart.Text = fromTo ? "Начало (От):" : "Начало:";
+            lblDur.Text = fromTo ? "Конец (До):" : "Длительность:";
+            lblEndTimeTitle.Text = fromTo ? "Длительность фрагмента:" : "Конец фрагмента:";
+            lblAudioStart.Text = fromTo ? "Начало (От):" : "Начало:";
+            lblAudioDur.Text = fromTo ? "Конец (До):" : "Длительность:";
+            lblAudioEndTimeTitle.Text = fromTo ? "Длительность фрагмента:" : "Конец фрагмента:";
+            lblMode4Hint.Text = fromTo
+                ? "Начало (От) и Конец (До) — точные таймкоды. 00:00:00 в «Конец (До)» = до конца видео."
+                : "Начало — с какой секунды. Длительность — сколько качать ОТ начала.";
+            UpdateEndTimeLabel(startTime, durTime, endTimeLabel);
+            UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel);
+        }
+
+        private bool TryGetInterval(TimeBox startBox, TimeBox secondBox, out int sStart, out int sEnd, out int durSec, out string startFmt, out string endFmt)
+        {
+            sStart = TimeValue(startBox);
+            int v = TimeValue(secondBox);
+            startFmt = FormatTime(sStart);
+            sEnd = -1;
+            durSec = 0;
+            endFmt = "inf";
+
+            if (timeMode == 2)
+            {
+                if (v > 0)
+                {
+                    if (v <= sStart)
+                    {
+                        MessageBox.Show(this, "Время окончания должно быть больше времени начала", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
+                    sEnd = v;
+                    durSec = v - sStart;
+                    endFmt = FormatTime(sEnd);
+                }
+            }
+            else
+            {
+                if (v > 0)
+                {
+                    durSec = v;
+                    sEnd = sStart + v;
+                    endFmt = FormatTime(sEnd);
+                }
+            }
+            return true;
+        }
+
+        private void OpenSettings()
+        {
+            bool originalDark = dark;
+            using (var sf = new SettingsForm(timeMode, dark, delegate (bool d) { ApplyTheme(d); }))
+            {
+                if (sf.ShowDialog(this) == DialogResult.OK)
+                {
+                    timeMode = sf.ResultTimeMode;
+                    Settings.SaveTimeMode(timeMode);
+                    Settings.SaveTheme(sf.ResultDark);
+                    ApplyTheme(sf.ResultDark);
+                    ApplyTimeModeLabels();
+                }
+                else
+                {
+                    ApplyTheme(originalDark);
+                }
             }
         }
 
@@ -441,6 +532,18 @@ namespace PirateParrot.App
                     MessageBox.Show(this, "yt-dlp.exe не найден рядом с программой.\n\nПереустанови программу установщиком (в нём уже есть все компоненты).", "Нет yt-dlp", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
+                if (timeMode == 2 && (radioMode4.Checked || (radioMode3.Checked && chkAudioCut.Checked)))
+                {
+                    TimeBox sb = radioMode4.Checked ? startTime : audioStartTime;
+                    TimeBox eb = radioMode4.Checked ? durTime : audioDurTime;
+                    int st = TimeValue(sb);
+                    int en = TimeValue(eb);
+                    if (en > 0 && en <= st)
+                    {
+                        MessageBox.Show(this, "Время окончания должно быть больше времени начала", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
                 var r = MessageBox.Show(this, "Начинаем скачивание в:\n" + folderBox.Text, "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (r != DialogResult.Yes) return;
 
@@ -536,15 +639,12 @@ namespace PirateParrot.App
 
             if (chkAudioCut.Checked)
             {
-                int sStart = TimeValue(audioStartTime);
-                int durSec = TimeValue(audioDurTime);
-                string endFmt = "inf";
-                int sEnd = -1;
-                if (durSec > 0) { sEnd = sStart + durSec; endFmt = FormatTime(sEnd); }
+                int sStart, sEnd, durSec;
+                string startFmt, endFmt;
+                if (!TryGetInterval(audioStartTime, audioDurTime, out sStart, out sEnd, out durSec, out startFmt, out endFmt)) return;
 
                 double totalDuration = videoDuration;
                 if (totalDuration <= 0) { SetStatus("Получаю длительность видео..."); WriteLog("Получаю длительность видео...", "Purple"); totalDuration = ytdlp.GetDuration(urlBox.Text); videoDuration = totalDuration; }
-                string startFmt = FormatTime(sStart);
 
                 if (totalDuration <= 0) { WriteLog("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "DarkGreen"); }
                 else
@@ -558,6 +658,7 @@ namespace PirateParrot.App
                     }
                 }
 
+                if (sEnd > 0) durSec = sEnd - sStart;
                 WriteLog("Вырезаю аудио с " + startFmt + " по " + endFmt, "Purple");
                 SetStatus("Скачивание аудио целиком...");
                 var fullExtra = new[] { "-f", "bestaudio" };
@@ -599,15 +700,12 @@ namespace PirateParrot.App
 
         private void DoModeFragment()
         {
-            int sStart = TimeValue(startTime);
-            int durSec = TimeValue(durTime);
-            string endFmt = "inf";
-            int sEnd = -1;
-            if (durSec > 0) { sEnd = sStart + durSec; endFmt = FormatTime(sEnd); }
+            int sStart, sEnd;
+            string startFmt, endFmt;
+            if (!TryGetInterval(startTime, durTime, out sStart, out sEnd, out _, out startFmt, out endFmt)) return;
 
             double totalDuration = videoDuration;
             if (totalDuration <= 0) { SetStatus("Получаю длительность видео..."); WriteLog("Получаю длительность видео...", "Purple"); totalDuration = ytdlp.GetDuration(urlBox.Text); videoDuration = totalDuration; }
-            string startFmt = FormatTime(sStart);
 
             if (totalDuration <= 0) { WriteLog("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "DarkGreen"); }
             else
@@ -718,7 +816,6 @@ namespace PirateParrot.App
             btnDonate.BackColor = C(pBg);
             btnDonate.Invalidate();
 
-            btnTheme.Text = isDark ? "Светлая тема" : "Тёмная тема";
             Invalidate(true);
         }
 
