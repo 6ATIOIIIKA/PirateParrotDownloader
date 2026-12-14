@@ -7,12 +7,19 @@ namespace PirateParrot.App
     public class MainForm : Form
     {
         private RoundCard groupMode, groupIO, groupParams;
-        private RadioButton rb1, rb2, rb3, rb4;
+        private RadioButton radioMode1, radioMode2, radioMode3, radioMode4;
         private TextBox urlBox, folderBox;
-        private RoundButton btnPaste, btnBrowse, btnHelp, btnTheme, btnDonate, btnStart, btnCancel, btnExit;
-        private Label lblUrl, lblFolder, lblHint, statusLabel;
+        private RoundButton btnPaste, btnBrowse, btnStart, btnCancel, btnTheme, btnHelp, btnDonate, btnExit;
+        private RoundButton btnGetDur, btnAudioGetDur;
+        private Label lblUrl, lblFolder, lblSeg, lblSegHint, lblMode2Hint, lblMode3Hint, lblMode4Hint;
+        private Label lblStart, lblDur, lblTotalDur, lblEndTimeTitle, durationLabel, endTimeLabel;
+        private Label lblAudioStart, lblAudioDur, lblAudioTotalDur, lblAudioEndTimeTitle, audioDurationLabel, audioEndTimeLabel;
+        private Label statusLabel;
+        private CheckBox chkAudioCut;
+        private Panel panelMode1, panelMode2, panelMode3, panelMode4, panelAudioCut;
         private RichTextBox logBox;
         private RoundProgress progressBar;
+        private TimeBox segTime, startTime, durTime, audioStartTime, audioDurTime;
         private bool dark;
 
         public MainForm()
@@ -31,25 +38,24 @@ namespace PirateParrot.App
 
         private void BuildUi()
         {
+            // --- Группа «Режим» ---
             groupMode = new RoundCard { Text = "Режим", Location = new Point(12, 12), Size = new Size(960, 60), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupMode);
+            radioMode1 = MakeRadio("1. Скачать видео целиком", 15, true);
+            radioMode2 = MakeRadio("2. Скачать и нарезать на части", 255, false);
+            radioMode3 = MakeRadio("3. Скачать только звук (MP3)", 485, false);
+            radioMode4 = MakeRadio("4. Скачать фрагмент по таймкоду", 715, false);
+            groupMode.Controls.AddRange(new Control[] { radioMode1, radioMode2, radioMode3, radioMode4 });
 
-            rb1 = MakeRadio("1. Скачать видео целиком", 15); rb1.Checked = true;
-            rb2 = MakeRadio("2. Скачать и нарезать на части", 255);
-            rb3 = MakeRadio("3. Скачать только звук (MP3)", 485);
-            rb4 = MakeRadio("4. Скачать фрагмент по таймкоду", 715);
-            groupMode.Controls.AddRange(new Control[] { rb1, rb2, rb3, rb4 });
-
+            // --- Группа «Ссылка и папка» ---
             groupIO = new RoundCard { Text = "Ссылка и папка", Location = new Point(12, 82), Size = new Size(960, 100), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupIO);
-
             lblUrl = new Label { Text = "Ссылка:", Location = new Point(15, 27), Size = new Size(60, 20) };
             groupIO.Controls.Add(lblUrl);
             urlBox = new TextBox { Location = new Point(80, 24), Size = new Size(760, 25), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Segoe UI", 9f) };
             groupIO.Controls.Add(urlBox);
             btnPaste = new RoundButton { Text = "Вставить", Location = new Point(850, 23), Size = new Size(95, 27), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             groupIO.Controls.Add(btnPaste);
-
             lblFolder = new Label { Text = "Папка:", Location = new Point(15, 63), Size = new Size(60, 20) };
             groupIO.Controls.Add(lblFolder);
             folderBox = new TextBox { Location = new Point(80, 60), Size = new Size(760, 25), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Segoe UI", 9f) };
@@ -57,100 +63,353 @@ namespace PirateParrot.App
             btnBrowse = new RoundButton { Text = "Обзор...", Location = new Point(850, 59), Size = new Size(95, 27), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             groupIO.Controls.Add(btnBrowse);
 
+            // --- Группа «Параметры режима» ---
             groupParams = new RoundCard { Text = "Параметры режима", Location = new Point(12, 192), Size = new Size(960, 140), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupParams);
-            lblHint = new Label { Location = new Point(15, 30), Size = new Size(920, 90), ForeColor = Color.DimGray };
-            groupParams.Controls.Add(lblHint);
 
-            logBox = new RichTextBox { Location = new Point(12, 342), Size = new Size(960, 190), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, ReadOnly = true, BorderStyle = BorderStyle.FixedSingle, BackColor = Color.White };
-            Controls.Add(logBox);
+            // Панель, показываемая в режиме 2 (длина куска)
+            panelMode1 = new Panel { Dock = DockStyle.Fill, Visible = false };
+            groupParams.Controls.Add(panelMode1);
+            lblSeg = new Label { Text = "Длина куска:", Location = new Point(15, 30), Size = new Size(100, 20) };
+            panelMode1.Controls.Add(lblSeg);
+            segTime = NewTimeInput(120, 27);
+            segTime.H.Text = "20";
+            panelMode1.Controls.Add(segTime.Panel);
+            lblSegHint = new Label { Text = "Введи часы, минуты и секунды. По умолчанию 00:20:00 (20 минут).", Location = new Point(15, 60), Size = new Size(900, 40) };
+            panelMode1.Controls.Add(lblSegHint);
 
-            progressBar = new RoundProgress { Location = new Point(12, 540), Size = new Size(960, 18), Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, Maximum = 100, Value = 0 };
+            // Панель, показываемая в режиме 1 (целиком)
+            panelMode2 = new Panel { Dock = DockStyle.Fill, Visible = true };
+            groupParams.Controls.Add(panelMode2);
+            lblMode2Hint = new Label { Text = "Скачивание видео целиком без дополнительных параметров.", Location = new Point(15, 30), Size = new Size(900, 40) };
+            panelMode2.Controls.Add(lblMode2Hint);
+
+            // Панель режима 3
+            panelMode3 = new Panel { Dock = DockStyle.Fill, Visible = false };
+            groupParams.Controls.Add(panelMode3);
+            chkAudioCut = new CheckBox { Text = "Вырезать только фрагмент (по таймкоду)", Location = new Point(15, 25), Size = new Size(280, 22) };
+            panelMode3.Controls.Add(chkAudioCut);
+            lblMode3Hint = new Label { Text = "Режим 3: скачивание только звука и конвертация в MP3.", Location = new Point(15, 55), Size = new Size(900, 40) };
+            panelMode3.Controls.Add(lblMode3Hint);
+            panelAudioCut = new Panel { Location = new Point(15, 55), Size = new Size(930, 80), Visible = false };
+            panelMode3.Controls.Add(panelAudioCut);
+            lblAudioStart = new Label { Text = "Начало:", Location = new Point(0, 3), Size = new Size(50, 20) };
+            panelAudioCut.Controls.Add(lblAudioStart);
+            audioStartTime = NewTimeInput(55, 0);
+            panelAudioCut.Controls.Add(audioStartTime.Panel);
+            lblAudioDur = new Label { Text = "Длительность:", Location = new Point(215, 3), Size = new Size(85, 20) };
+            panelAudioCut.Controls.Add(lblAudioDur);
+            audioDurTime = NewTimeInput(305, 0);
+            panelAudioCut.Controls.Add(audioDurTime.Panel);
+            lblAudioTotalDur = new Label { Text = "Длительность видео:", Location = new Point(465, 3), Size = new Size(130, 20) };
+            panelAudioCut.Controls.Add(lblAudioTotalDur);
+            audioDurationLabel = new Label { Text = "--:--:--", Location = new Point(595, 3), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
+            panelAudioCut.Controls.Add(audioDurationLabel);
+            btnAudioGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(735, 0), Size = new Size(170, 25) };
+            panelAudioCut.Controls.Add(btnAudioGetDur);
+            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(55, 35), Size = new Size(105, 20) };
+            panelAudioCut.Controls.Add(lblAudioEndTimeTitle);
+            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(165, 35), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            panelAudioCut.Controls.Add(audioEndTimeLabel);
+
+            // Панель режима 4
+            panelMode4 = new Panel { Dock = DockStyle.Fill, Visible = false };
+            groupParams.Controls.Add(panelMode4);
+            lblStart = new Label { Text = "Начало:", Location = new Point(15, 30), Size = new Size(50, 20) };
+            panelMode4.Controls.Add(lblStart);
+            startTime = NewTimeInput(70, 27);
+            panelMode4.Controls.Add(startTime.Panel);
+            lblDur = new Label { Text = "Длительность:", Location = new Point(230, 30), Size = new Size(85, 20) };
+            panelMode4.Controls.Add(lblDur);
+            durTime = NewTimeInput(320, 27);
+            panelMode4.Controls.Add(durTime.Panel);
+            lblTotalDur = new Label { Text = "Длительность видео:", Location = new Point(480, 30), Size = new Size(130, 20) };
+            panelMode4.Controls.Add(lblTotalDur);
+            durationLabel = new Label { Text = "--:--:--", Location = new Point(610, 30), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
+            panelMode4.Controls.Add(durationLabel);
+            btnGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(750, 26), Size = new Size(170, 27) };
+            panelMode4.Controls.Add(btnGetDur);
+            lblEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(70, 60), Size = new Size(105, 20) };
+            panelMode4.Controls.Add(lblEndTimeTitle);
+            endTimeLabel = new Label { Text = "До конца видео", Location = new Point(180, 60), Size = new Size(130, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            panelMode4.Controls.Add(endTimeLabel);
+            lblMode4Hint = new Label { Text = "Начало — с какой секунды. Длительность — сколько качать ОТ начала.", Location = new Point(15, 90), Size = new Size(930, 40) };
+            panelMode4.Controls.Add(lblMode4Hint);
+
+            // --- Прогресс-бар ---
+            progressBar = new RoundProgress { Location = new Point(12, 342), Size = new Size(960, 22), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Minimum = 0, Maximum = 100 };
             Controls.Add(progressBar);
 
-            statusLabel = new Label { Text = "Готов к работе.", Location = new Point(12, 566), Size = new Size(500, 18), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, ForeColor = Color.DimGray };
+            // --- Статус ---
+            statusLabel = new Label { Text = "Готов к работе.", Location = new Point(12, 370), Size = new Size(960, 20), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.DimGray };
             Controls.Add(statusLabel);
 
-            btnHelp = new RoundButton { Text = "?", Location = new Point(12, 590), Size = new Size(34, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-            btnTheme = new RoundButton { Text = "Тёмная тема", Location = new Point(52, 590), Size = new Size(120, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-            btnDonate = new RoundButton { Text = "☕ Поддержать", Location = new Point(178, 590), Size = new Size(150, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-            btnExit = new RoundButton { Text = "Выход", Location = new Point(12, 590), Size = new Size(0, 0) };
-            btnStart = new RoundButton { Text = "Старт", Location = new Point(708, 590), Size = new Size(120, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
-            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(834, 590), Size = new Size(120, 34), Anchor = AnchorStyles.Bottom | AnchorStyles.Right, Enabled = false };
-            Controls.AddRange(new Control[] { btnHelp, btnTheme, btnDonate, btnStart, btnCancel });
+            // --- Лог ---
+            logBox = new RichTextBox { Location = new Point(12, 404), Size = new Size(960, 204), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Consolas", 9f), ReadOnly = true, BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+            Controls.Add(logBox);
 
-            btnTheme.Click += delegate { ApplyTheme(!dark); };
+            // --- Кнопки ---
+            btnStart = new RoundButton { Text = "Старт", Location = new Point(12, 625), Size = new Size(200, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 10f, FontStyle.Bold) };
+            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(230, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Enabled = false };
+            btnTheme = new RoundButton { Text = "Тёмная тема", Location = new Point(395, 625), Size = new Size(200, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
+            btnHelp = new RoundButton { Text = "?", Location = new Point(605, 625), Size = new Size(50, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 12f, FontStyle.Bold) };
+            btnDonate = new RoundButton { Text = "☕ Поддержать", Location = new Point(662, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnExit = new RoundButton { Text = "Выход", Location = new Point(822, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            Controls.AddRange(new Control[] { btnStart, btnCancel, btnTheme, btnHelp, btnDonate, btnExit });
+
+            // --- События ---
+            radioMode1.CheckedChanged += delegate { UpdateModePanels(); };
+            radioMode2.CheckedChanged += delegate { UpdateModePanels(); };
+            radioMode3.CheckedChanged += delegate { UpdateModePanels(); };
+            radioMode4.CheckedChanged += delegate { UpdateModePanels(); };
+
+            startTime.H.TextChanged += delegate { UpdateEndTimeLabel(startTime, durTime, endTimeLabel); };
+            startTime.M.TextChanged += delegate { UpdateEndTimeLabel(startTime, durTime, endTimeLabel); };
+            startTime.S.TextChanged += delegate { UpdateEndTimeLabel(startTime, durTime, endTimeLabel); };
+            durTime.H.TextChanged += delegate { UpdateEndTimeLabel(startTime, durTime, endTimeLabel); };
+            durTime.M.TextChanged += delegate { UpdateEndTimeLabel(startTime, durTime, endTimeLabel); };
+            durTime.S.TextChanged += delegate { UpdateEndTimeLabel(startTime, durTime, endTimeLabel); };
+            audioStartTime.H.TextChanged += delegate { UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel); };
+            audioStartTime.M.TextChanged += delegate { UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel); };
+            audioStartTime.S.TextChanged += delegate { UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel); };
+            audioDurTime.H.TextChanged += delegate { UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel); };
+            audioDurTime.M.TextChanged += delegate { UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel); };
+            audioDurTime.S.TextChanged += delegate { UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel); };
+
+            chkAudioCut.CheckedChanged += delegate { panelAudioCut.Visible = chkAudioCut.Checked; lblMode3Hint.Visible = !chkAudioCut.Checked; };
+
+            btnTheme.Click += delegate { dark = !dark; ApplyTheme(dark); };
             btnExit.Click += delegate { Close(); };
-            rb1.CheckedChanged += delegate { UpdateModePanels(); };
-            rb2.CheckedChanged += delegate { UpdateModePanels(); };
-            rb3.CheckedChanged += delegate { UpdateModePanels(); };
-            rb4.CheckedChanged += delegate { UpdateModePanels(); };
             btnPaste.Click += delegate { try { if (Clipboard.ContainsText()) urlBox.Text = Clipboard.GetText(); } catch { } };
+            btnBrowse.Click += delegate { using (var dlg = new FolderBrowserDialog()) { if (dlg.ShowDialog(this) == DialogResult.OK) folderBox.Text = dlg.SelectedPath; } };
+
+            btnStart.Click += delegate { MessageBox.Show(this, "Логика скачивания будет реализована на следующем этапе.", "Старт", MessageBoxButtons.OK, MessageBoxIcon.Information); };
+            btnGetDur.Click += delegate { MessageBox.Show(this, "Получение длительности — на следующем этапе.", "Инфо", MessageBoxButtons.OK, MessageBoxIcon.Information); };
+            btnAudioGetDur.Click += delegate { MessageBox.Show(this, "Получение длительности — на следующем этапе.", "Инфо", MessageBoxButtons.OK, MessageBoxIcon.Information); };
+            btnHelp.Click += delegate { MessageBox.Show(this, "Окно справки будет перенесено на следующем этапе.", "Справка", MessageBoxButtons.OK, MessageBoxIcon.Information); };
+            btnDonate.Click += delegate { MessageBox.Show(this, "Окно доната будет перенесено на следующем этапе.", "Донат", MessageBoxButtons.OK, MessageBoxIcon.Information); };
         }
 
-        private RadioButton MakeRadio(string text, int x)
+        private RadioButton MakeRadio(string text, int x, bool isChecked)
         {
-            return new RadioButton { Text = text, Location = new Point(x, 25), Size = new Size(235, 22) };
+            return new RadioButton { Text = text, Location = new Point(x, 25), Size = new Size(235, 22), Checked = isChecked };
+        }
+
+        private class TimeBox
+        {
+            public Panel Panel;
+            public TextBox H, M, S;
+        }
+
+        private TimeBox NewTimeInput(int x, int y)
+        {
+            var panel = new Panel { Location = new Point(x, y), Size = new Size(140, 25) };
+            var h = MakeTimeBox(); h.Location = new Point(0, 0);
+            var l1 = new Label { Text = ":", Location = new Point(30, 2), Size = new Size(10, 20), TextAlign = ContentAlignment.MiddleCenter };
+            var m = MakeTimeBox(); m.Location = new Point(40, 0);
+            var l2 = new Label { Text = ":", Location = new Point(70, 2), Size = new Size(10, 20), TextAlign = ContentAlignment.MiddleCenter };
+            var s = MakeTimeBox(); s.Location = new Point(80, 0);
+            panel.Controls.Add(h);
+            panel.Controls.Add(l1);
+            panel.Controls.Add(m);
+            panel.Controls.Add(l2);
+            panel.Controls.Add(s);
+            return new TimeBox { Panel = panel, H = h, M = m, S = s };
+        }
+
+        private TextBox MakeTimeBox()
+        {
+            var tb = new TextBox { Size = new Size(30, 25), Text = "00", TextAlign = HorizontalAlignment.Center, MaxLength = 2 };
+            tb.KeyPress += delegate (object s, KeyPressEventArgs e) { if (!char.IsDigit(e.KeyChar) && e.KeyChar != (char)8) e.Handled = true; };
+            tb.Enter += delegate { tb.SelectAll(); };
+            tb.Leave += delegate
+            {
+                int v;
+                tb.Text = int.TryParse(tb.Text, out v) ? v.ToString("D2") : "00";
+            };
+            return tb;
+        }
+
+        private static int TimeValue(TimeBox t)
+        {
+            int h, m, s;
+            if (!int.TryParse(t.H.Text, out h)) h = 0;
+            if (!int.TryParse(t.M.Text, out m)) m = 0;
+            if (!int.TryParse(t.S.Text, out s)) s = 0;
+            return h * 3600 + m * 60 + s;
+        }
+
+        private static string FormatTime(int total)
+        {
+            int h = total / 3600;
+            int m = (total % 3600) / 60;
+            int s = total % 60;
+            return string.Format("{0:D2}:{1:D2}:{2:D2}", h, m, s);
+        }
+
+        private void UpdateEndTimeLabel(TimeBox start, TimeBox dur, Label endLabel)
+        {
+            int s = TimeValue(start);
+            int d = TimeValue(dur);
+            if (d <= 0)
+            {
+                endLabel.Text = "До конца видео";
+                endLabel.ForeColor = Color.DimGray;
+            }
+            else
+            {
+                endLabel.Text = FormatTime(s + d);
+                endLabel.ForeColor = Color.Green;
+            }
         }
 
         private void UpdateModePanels()
         {
-            int m = rb1.Checked ? 1 : rb2.Checked ? 2 : rb3.Checked ? 3 : 4;
-            switch (m)
-            {
-                case 1: lblHint.Text = "Скачивание видео целиком (MP4, лучшее качество), без дополнительных параметров."; break;
-                case 2: lblHint.Text = "Скачать целиком и нарезать на равные части. Длина куска по умолчанию 00:20:00."; break;
-                case 3: lblHint.Text = "Скачать только звук и конвертировать в MP3. Опция — вырезать фрагмент по таймкоду."; break;
-                case 4: lblHint.Text = "Скачать фрагмент видео по таймкоду: Начало и Длительность."; break;
-            }
+            // Как в оригинале: панель «Длина куска» — для режима 2, «целиком» — для режима 1.
+            panelMode1.Visible = radioMode2.Checked;
+            panelMode2.Visible = radioMode1.Checked;
+            panelMode3.Visible = radioMode3.Checked;
+            panelMode4.Visible = radioMode4.Checked;
         }
+
+        private static Color C(string hex) { return ColorTranslator.FromHtml(hex); }
 
         private void ApplyTheme(bool isDark)
         {
             dark = isDark;
+            string pBg, pCard, pBorder, pText, pMuted, pInputBg, pLogBg, pBtnFill, pBtnBorder, pBtnHover, pBtnPressed, pAccent, pAccentHover, pAccentPressed, pAccentText;
+            if (isDark)
+            {
+                pBg = "#0F1419"; pCard = "#1A2129"; pBorder = "#2A343D"; pText = "#E6EDF3"; pMuted = "#8B98A5";
+                pInputBg = "#222B34"; pLogBg = "#12181E";
+                pBtnFill = "#232C35"; pBtnBorder = "#33404B"; pBtnHover = "#2C3742"; pBtnPressed = "#1B232B";
+                pAccent = "#12B27E"; pAccentHover = "#3ED39F"; pAccentPressed = "#0C8A61"; pAccentText = "#FFFFFF";
+            }
+            else
+            {
+                pBg = "#F4F6F8"; pCard = "#FFFFFF"; pBorder = "#E4E8EC"; pText = "#1F2A33"; pMuted = "#6B7885";
+                pInputBg = "#F7F9FA"; pLogBg = "#FFFFFF";
+                pBtnFill = "#EDF1F4"; pBtnBorder = "#D9E0E6"; pBtnHover = "#E2E9EE"; pBtnPressed = "#D3DDE4";
+                pAccent = "#0FA86A"; pAccentHover = "#22C786"; pAccentPressed = "#0A8A57"; pAccentText = "#FFFFFF";
+            }
+
             ThemePalette.Dark = isDark;
-            Color bg = isDark ? Color.FromArgb(30, 33, 36) : Color.FromArgb(245, 245, 245);
-            Color card = isDark ? Color.FromArgb(40, 44, 48) : Color.White;
-            Color border = isDark ? Color.FromArgb(60, 66, 72) : Color.FromArgb(228, 232, 236);
-            Color text = isDark ? Color.FromArgb(230, 236, 240) : Color.FromArgb(31, 42, 51);
-            Color muted = isDark ? Color.FromArgb(150, 160, 168) : Color.FromArgb(107, 120, 133);
-            Color inputBack = isDark ? Color.FromArgb(56, 60, 65) : Color.White;
-            Color inputBorder = isDark ? Color.FromArgb(70, 76, 82) : Color.FromArgb(180, 188, 195);
-            Color logbg = isDark ? Color.FromArgb(36, 40, 44) : Color.White;
+            ThemePalette.Bg = C(pBg);
+            ThemePalette.Card = C(pCard);
+            ThemePalette.CardBorder = C(pBorder);
+            ThemePalette.Text = C(pText);
+            ThemePalette.Muted = C(pMuted);
+            ThemePalette.InputBack = C(pInputBg);
+            ThemePalette.LogBg = C(pLogBg);
+            ThemePalette.Accent = C(pAccent);
+            ThemePalette.AccentHover = C(pAccentHover);
 
-            ThemePalette.Bg = bg; ThemePalette.Card = card; ThemePalette.CardBorder = border;
-            ThemePalette.Text = text; ThemePalette.Muted = muted; ThemePalette.InputBack = inputBack;
-            ThemePalette.InputBorder = inputBorder; ThemePalette.LogBg = logbg;
+            Color accent = C(pAccent), accentHover = C(pAccentHover), accentPressed = C(pAccentPressed), accentText = C(pAccentText);
+            Color cardCol = C(pCard);
 
-            BackColor = bg;
-            foreach (var cardCtl in new Control[] { groupMode, groupIO, groupParams })
-            {
-                ((RoundCard)cardCtl).CardColor = card;
-                ((RoundCard)cardCtl).BorderColor = border;
-                ((RoundCard)cardCtl).TitleColor = muted;
-            }
-            foreach (var rb in new[] { rb1, rb2, rb3, rb4 }) rb.ForeColor = text;
-            lblUrl.ForeColor = text; lblFolder.ForeColor = text; statusLabel.ForeColor = muted;
-            lblHint.ForeColor = muted;
-            urlBox.BackColor = inputBack; urlBox.ForeColor = text;
-            folderBox.BackColor = inputBack; folderBox.ForeColor = text;
-            logBox.BackColor = logbg; logBox.ForeColor = text;
+            _styleCard = cardCol; _styleBorder = C(pBorder); _styleMuted = C(pMuted);
+            _styleInputBg = C(pInputBg); _styleLogBg = C(pLogBg); _styleText = C(pText);
+            _styleBtnFill = C(pBtnFill); _styleBtnBorder = C(pBtnBorder);
+            _styleBtnHover = C(pBtnHover); _styleBtnPressed = C(pBtnPressed);
+            _styleAccent = accent; _styleAccentHover = accentHover;
 
-            foreach (var b in new[] { btnPaste, btnBrowse, btnHelp, btnTheme, btnDonate, btnCancel })
-            {
-                b.FillColor = isDark ? Color.FromArgb(52, 57, 62) : Color.FromArgb(242, 245, 247);
-                b.BorderColor = isDark ? Color.FromArgb(72, 78, 84) : Color.FromArgb(210, 218, 224);
-                b.TextColor = text;
-                b.HoverFill = isDark ? Color.FromArgb(62, 68, 74) : Color.FromArgb(233, 239, 242);
-            }
-            btnStart.FillColor = Color.FromArgb(16, 178, 126);
-            btnStart.BorderColor = Color.FromArgb(16, 178, 126);
-            btnStart.TextColor = Color.White;
-            btnStart.HoverFill = Color.FromArgb(20, 199, 140);
-            btnStart.PressedFill = Color.FromArgb(13, 156, 110);
+            BackColor = C(pBg);
+            StyleNode(this, C(pBg));
+
+            btnStart.FillColor = accent;
+            btnStart.BorderColor = accent;
+            btnStart.TextColor = accentText;
+            btnStart.HoverFill = accentHover;
+            btnStart.PressedFill = accentPressed;
+            btnStart.BackColor = C(pBg);
+            btnStart.Invalidate();
+
+            btnHelp.FillColor = C(pBtnFill);
+            btnHelp.BorderColor = C(pBtnBorder);
+            btnHelp.TextColor = C(pMuted);
+            btnHelp.HoverFill = C(pBtnHover);
+            btnHelp.PressedFill = C(pBtnPressed);
+            btnHelp.BackColor = C(pBg);
+            btnHelp.Invalidate();
+
+            btnDonate.FillColor = C("#E3AD2A");
+            btnDonate.BorderColor = C("#E3AD2A");
+            btnDonate.TextColor = C("#2A1E00");
+            btnDonate.HoverFill = C("#EDBE48");
+            btnDonate.PressedFill = C("#CE9A1E");
+            btnDonate.BackColor = C(pBg);
+            btnDonate.Invalidate();
 
             btnTheme.Text = isDark ? "Светлая тема" : "Тёмная тема";
             Invalidate(true);
+        }
+
+        private Color _styleCard, _styleBorder, _styleMuted, _styleInputBg, _styleLogBg, _styleText;
+        private Color _styleBtnFill, _styleBtnBorder, _styleBtnHover, _styleBtnPressed, _styleAccent, _styleAccentHover;
+
+        private void StyleNode(Control c, Color vbg)
+        {
+            foreach (Control child in c.Controls)
+            {
+                if (child is RoundCard rc)
+                {
+                    rc.CardColor = _styleCard;
+                    rc.BorderColor = _styleBorder;
+                    rc.TitleColor = _styleMuted;
+                    rc.BackColor = _styleCard;
+                    rc.Invalidate();
+                    StyleNode(rc, _styleCard);
+                }
+                else if (child is RoundProgress rp)
+                {
+                    rp.BackColor = vbg;
+                    rp.TrackColor = _styleInputBg;
+                    rp.FillStart = _styleAccent;
+                    rp.FillEnd = _styleAccentHover;
+                    rp.Invalidate();
+                }
+                else if (child is RoundButton rb)
+                {
+                    rb.BackColor = vbg;
+                    rb.FillColor = _styleBtnFill;
+                    rb.BorderColor = _styleBtnBorder;
+                    rb.TextColor = _styleText;
+                    rb.HoverFill = _styleBtnHover;
+                    rb.PressedFill = _styleBtnPressed;
+                    rb.Invalidate();
+                }
+                else if (child is Panel p)
+                {
+                    p.BackColor = vbg;
+                    StyleNode(p, vbg);
+                }
+                else if (child is RichTextBox rtb)
+                {
+                    rtb.BackColor = _styleLogBg;
+                    rtb.ForeColor = _styleText;
+                }
+                else if (child is TextBox tb)
+                {
+                    tb.BackColor = _styleInputBg;
+                    tb.ForeColor = _styleText;
+                    tb.BorderStyle = BorderStyle.FixedSingle;
+                }
+                else if (child is Label lb)
+                {
+                    lb.BackColor = vbg;
+                    lb.ForeColor = _styleText;
+                }
+                else if (child is RadioButton || child is CheckBox)
+                {
+                    child.BackColor = vbg;
+                    child.ForeColor = _styleText;
+                }
+                else if (child is Button bt)
+                {
+                    bt.BackColor = vbg;
+                    bt.ForeColor = _styleText;
+                }
+            }
         }
     }
 }
