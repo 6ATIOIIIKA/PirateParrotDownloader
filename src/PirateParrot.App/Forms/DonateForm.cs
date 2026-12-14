@@ -53,12 +53,7 @@ namespace PirateParrot.App
             Controls.Add(qrCard);
 
             var qrPic = new PictureBox { Location = new Point(10, 10), Size = new Size(190, 190), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White };
-            try
-            {
-                var qp = Path.Combine(AppContext.BaseDirectory, "qrCode.png");
-                if (File.Exists(qp)) qrPic.Image = Image.FromFile(qp);
-            }
-            catch { }
+            qrPic.Image = Res.Image("qrCode.png");
             qrCard.Controls.Add(qrPic);
 
             var lblCap = new Label { Text = "Наведите камеру телефона для быстрой оплаты по СБП.", Location = new Point(20, 328), Size = new Size(464, 18), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 8.5f), ForeColor = C(muted), BackColor = C(bg) };

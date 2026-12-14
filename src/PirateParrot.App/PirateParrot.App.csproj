@@ -11,6 +11,13 @@
     <Version>0.0.31</Version>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <SelfContained>false</SelfContained>
+    <ApplicationIcon>Assets\parrot_head.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\LoadScreen.png" />
+    <EmbeddedResource Include="Assets\qrCode.png" />
+    <EmbeddedResource Include="Assets\parrot_head.ico" />
+  </ItemGroup>
 
 </Project>

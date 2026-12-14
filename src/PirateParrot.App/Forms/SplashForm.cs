@@ -27,12 +27,7 @@ namespace PirateParrot.App
             Size = new Size(420, 420);
             BackColor = Color.FromArgb(8, 46, 22);
             DoubleBuffered = true;
-            try
-            {
-                var sp = Path.Combine(AppContext.BaseDirectory, "LoadScreen.png");
-                if (File.Exists(sp)) splashImage = Image.FromFile(sp);
-            }
-            catch { }
+            splashImage = Res.Image("LoadScreen.png");
             var gp = new GraphicsPath();
             gp.AddEllipse(9, 9, 402, 402);
             Region = new Region(gp);

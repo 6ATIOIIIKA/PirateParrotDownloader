@@ -36,6 +36,8 @@ namespace PirateParrot.App
         public MainForm()
         {
             Text = "PirateParrotDownloader   v0.0.31";
+            var _ic = Res.Icon("parrot_head.ico");
+            if (_ic != null) Icon = _ic;
             Size = new Size(1000, 720);
             MinimumSize = new Size(820, 600);
             StartPosition = FormStartPosition.CenterScreen;
