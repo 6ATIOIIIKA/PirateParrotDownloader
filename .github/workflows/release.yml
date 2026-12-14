@@ -11,6 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      # secrets нельзя использовать в `if` — пробрасываем флаг через env
+      SIGNPATH_ENABLED: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,7 +66,7 @@ jobs:
           Get-Item release/PirateParrotDownloader-Setup.exe | Format-Table Name,Length
 
       - name: Sign with SignPath (optional; needs repo secrets)
-        if: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+        if: env.SIGNPATH_ENABLED == 'true'
         uses: signpath/github-action-submit-signing-request@v1
         continue-on-error: true
         with:
