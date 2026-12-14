@@ -186,8 +186,43 @@ namespace PirateParrot.App
             btnStart.Click += delegate { MessageBox.Show(this, "Логика скачивания будет реализована на следующем этапе.", "Старт", MessageBoxButtons.OK, MessageBoxIcon.Information); };
             btnGetDur.Click += delegate { MessageBox.Show(this, "Получение длительности — на следующем этапе.", "Инфо", MessageBoxButtons.OK, MessageBoxIcon.Information); };
             btnAudioGetDur.Click += delegate { MessageBox.Show(this, "Получение длительности — на следующем этапе.", "Инфо", MessageBoxButtons.OK, MessageBoxIcon.Information); };
-            btnHelp.Click += delegate { MessageBox.Show(this, "Окно справки будет перенесено на следующем этапе.", "Справка", MessageBoxButtons.OK, MessageBoxIcon.Information); };
-            btnDonate.Click += delegate { MessageBox.Show(this, "Окно доната будет перенесено на следующем этапе.", "Донат", MessageBoxButtons.OK, MessageBoxIcon.Information); };
+            btnHelp.Click += delegate
+            {
+                string help = @"СПРАВКА ПО 4 РЕЖИМАМ РАБОТЫ
+
+РЕЖИМ 1 — Скачать видео целиком
+Один готовый MP4 в лучшем качестве, без параметров.
+Суффикс [дата-время] добавляется в имя автоматически.
+Пример: вставил ссылку, нажал «Старт», получил видеофайл.
+(Этот режим не режет видео.)
+
+РЕЖИМ 2 — Скачать и нарезать на части
+Качает целиком и делит на равные куски по заданной длине.
+Задаёшь длину куска (ЧЧ:ММ:СС), по умолчанию 00:20:00.
+Пример: 00:05:00 → куски по 5 минут; потом предложит удалить исходник.
+
+РЕЖИМ 3 — Скачать только звук (MP3)
+Качает только аудио и конвертирует в MP3.
+Опция «Вырезать только фрагмент»: задай Начало и Длительность.
+Пример: Начало 00:01:00, Длительность 00:00:30 → MP3 на 30 секунд с 1-й минуты.
+
+РЕЖИМ 4 — Скачать фрагмент по таймкоду
+Качает только выбранный отрезок видео (MP4).
+Параметры: «Начало» и «Длительность» (сколько качать ОТ начала).
+Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок 10:00–12:00.
+
+ОБЩЕЕ
+1. Вставь ссылку (кнопка «Вставить»).
+2. Выбери папку («Обзор…»).
+3. Выбери режим и параметры.
+4. Нажми «Старт».
+При обрывах программа сама перебирает клиенты YouTube.
+«Узнать длительность» показывает длину видео.
+
+Автор: 6ATIOIIIKA";
+                using (var h = new HelpForm("Справка по режимам", help)) h.ShowDialog(this);
+            };
+            btnDonate.Click += delegate { using (var d = new DonateForm()) d.ShowDialog(this); };
         }
 
         private RadioButton MakeRadio(string text, int x, bool isChecked)
