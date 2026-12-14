@@ -1,0 +1,13 @@
+using System;
+using System.IO;
+
+namespace PirateParrot.App
+{
+    public static class AppPaths
+    {
+        public static string AppDir { get { return AppContext.BaseDirectory; } }
+        public static string YtDlp { get { return Path.Combine(AppDir, "yt-dlp.exe"); } }
+        public static string SavePathFile { get { return Path.Combine(AppDir, "save_path.txt"); } }
+        public static string ThemeFile { get { return Path.Combine(AppDir, "PirateParrotDownloader.theme"); } }
+    }
+}

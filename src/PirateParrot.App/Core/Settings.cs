@@ -1,0 +1,45 @@
+using System.IO;
+
+namespace PirateParrot.App
+{
+    public static class Settings
+    {
+        public static string LoadSavePath()
+        {
+            try
+            {
+                if (File.Exists(AppPaths.SavePathFile))
+                {
+                    var p = File.ReadAllText(AppPaths.SavePathFile).Trim();
+                    if (!string.IsNullOrWhiteSpace(p) && Directory.Exists(p)) return p;
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        public static void SaveSavePath(string path)
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(path)) File.WriteAllText(AppPaths.SavePathFile, path.Trim());
+            }
+            catch { }
+        }
+
+        public static bool LoadTheme()
+        {
+            try
+            {
+                if (File.Exists(AppPaths.ThemeFile)) return File.ReadAllText(AppPaths.ThemeFile).Trim() == "1";
+            }
+            catch { }
+            return false;
+        }
+
+        public static void SaveTheme(bool dark)
+        {
+            try { File.WriteAllText(AppPaths.ThemeFile, dark ? "1" : "0"); } catch { }
+        }
+    }
+}
