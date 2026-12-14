@@ -35,3 +35,6 @@ temp/
 save_path.txt
 *.secret
 .env
+
+# temp/diagnostic scripts
+_*.ps1
