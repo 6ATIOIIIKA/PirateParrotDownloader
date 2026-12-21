@@ -753,8 +753,9 @@ namespace PirateParrot.App
         private void DoModeFragment()
         {
             int sStart, sEnd;
+            int durSec;
             string startFmt, endFmt;
-            if (!TryGetInterval(startTime, durTime, out sStart, out sEnd, out _, out startFmt, out endFmt)) return;
+            if (!TryGetInterval(startTime, durTime, out sStart, out sEnd, out durSec, out startFmt, out endFmt)) return;
 
             double totalDuration = videoDuration;
             if (totalDuration <= 0) { SetStatus("Получаю длительность видео..."); WriteLog("Получаю длительность видео...", "Purple"); totalDuration = ytdlp.GetDuration(urlBox.Text); videoDuration = totalDuration; }
@@ -771,10 +772,37 @@ namespace PirateParrot.App
                 }
             }
 
+            if (sEnd > 0) durSec = sEnd - sStart;
             WriteLog("\n[РЕЖИМ 4] Скачивание фрагмента с " + startFmt + " по " + endFmt, "Purple");
-            SetStatus("Скачивание фрагмента...");
-            var extra = new[] { "--download-sections", "*" + startFmt + "-" + endFmt, "-f", "bestvideo[protocol^=m3u8]+bestaudio[protocol^=m3u8]/bestvideo+bestaudio/best", "--merge-output-format", "mp4" };
-            if (!ytdlp.Download(urlBox.Text, saveDir, "%(title)s [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "]_fragment.mp4", extra, "*_fragment.mp4")) { WriteLog("Скачивание не удалось.", "Red"); return; }
+            SetStatus("Скачивание видео целиком...");
+            var fullExtra = new[] { "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]", "--merge-output-format", "mp4" };
+            if (!ytdlp.Download(urlBox.Text, saveDir, "%(title)s_full.%(ext)s", fullExtra, "*_full.*")) { WriteLog("Скачивание не удалось.", "Red"); return; }
+            if (cancelRequested) return;
+
+            string fullFile = null;
+            try
+            {
+                fullFile = Directory.GetFiles(saveDir, "*_full.*")
+                    .Where(f => !f.EndsWith(".part") && !f.EndsWith(".tmp"))
+                    .OrderByDescending(File.GetLastWriteTime)
+                    .FirstOrDefault();
+            }
+            catch { }
+            if (fullFile == null) { WriteLog("Не найден скачанный видеофайл.", "Red"); return; }
+
+            var baseName = Path.GetFileNameWithoutExtension(fullFile);
+            if (baseName.EndsWith("_full")) baseName = baseName.Substring(0, baseName.Length - 5);
+            var fragFile = Path.Combine(saveDir, baseName + "_fragment [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "].mp4");
+
+            SetStatus("Нарезка фрагмента...");
+            var cutArgs = new List<string> { "-y", "-ss", startFmt, "-i", fullFile };
+            if (durSec > 0) { cutArgs.Add("-t"); cutArgs.Add(FormatTime(durSec)); }
+            cutArgs.AddRange(new[] { "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", fragFile });
+            RunFfmpeg(cutArgs.ToArray());
+
+            try { File.Delete(fullFile); } catch { }
+
+            if (!File.Exists(fragFile)) { WriteLog("Не удалось вырезать фрагмент.", "Red"); return; }
             UpdateProgress(100);
             WriteLog("\nУСПЕХ! Фрагмент скачан в: " + folderBox.Text, "Green");
             SetStatus("Готово.");
