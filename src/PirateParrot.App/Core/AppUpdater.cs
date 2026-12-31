@@ -15,7 +15,6 @@ namespace PirateParrot.App
         private const string Owner = "6ATIOIIIKA";
         private const string Repo = "PirateParrotDownloader";
         private const string AssetName = "PirateParrotDownloader.exe";
-        private const string ProcessName = "PirateParrotDownloader";
 
         public class ReleaseInfo
         {
@@ -144,26 +143,49 @@ namespace PirateParrot.App
             catch { return false; }
         }
 
-        // Отложенная замена exe: скрипт ждёт завершения процесса, копирует новый файл на место старого и запускает программу.
-        // Скрипт передаётся в PowerShell как base64 (UTF-16), поэтому пути с кириллицей не ломаются.
-        public static bool ScheduleReplaceAndRestart(string newExe, string targetExe)
+        // Замена exe на лету, без сторонних процессов: работающий файл переименовывается (Windows это разрешает),
+        // новый копируется на его место. При неудаче — откат. Старый файл (.old) удаляется при следующем запуске.
+        public static bool TrySelfReplace(string newExe, string targetExe)
         {
             try
             {
-                string script =
-                    "try { while (Get-Process -Name '" + ProcessName + "' -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 300 } } catch {} ; " +
-                    "try { Copy-Item -LiteralPath '" + newExe.Replace("'", "''") + "' -Destination '" + targetExe.Replace("'", "''") + "' -Force } catch {} ; " +
-                    "Start-Process -FilePath '" + targetExe.Replace("'", "''") + "' ; " +
-                    "try { Remove-Item -LiteralPath '" + newExe.Replace("'", "''") + "' -Force } catch {}";
-                string b64 = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-                var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand " + b64);
-                psi.CreateNoWindow = true;
-                psi.UseShellExecute = false;
-                psi.WindowStyle = ProcessWindowStyle.Hidden;
-                Process.Start(psi);
+                string old = targetExe + ".old";
+                try { if (File.Exists(old)) File.Delete(old); } catch { }
+                File.Move(targetExe, old);
+                try
+                {
+                    File.Copy(newExe, targetExe, true);
+                }
+                catch
+                {
+                    try { File.Move(old, targetExe); } catch { }
+                    return false;
+                }
                 return true;
             }
             catch { return false; }
+        }
+
+        public static void CleanupOldExe()
+        {
+            try
+            {
+                string exe = Environment.ProcessPath;
+                if (string.IsNullOrEmpty(exe)) return;
+                string old = exe + ".old";
+                if (!File.Exists(old)) return;
+                var t = new System.Threading.Thread(delegate ()
+                {
+                    for (int i = 0; i < 20; i++)
+                    {
+                        try { File.Delete(old); return; }
+                        catch { System.Threading.Thread.Sleep(300); }
+                    }
+                });
+                t.IsBackground = true;
+                t.Start();
+            }
+            catch { }
         }
 
         private static string GetText(string url)
