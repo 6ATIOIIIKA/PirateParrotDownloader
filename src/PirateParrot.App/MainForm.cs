@@ -696,7 +696,6 @@ namespace PirateParrot.App
                 if (!TryGetInterval(audioStartTime, audioDurTime, out sStart, out sEnd, out durSec, out startFmt, out endFmt)) return;
 
                 double totalDuration = videoDuration;
-                if (totalDuration <= 0) { SetStatus("Получаю длительность видео..."); WriteLog("Получаю длительность видео...", "Purple"); totalDuration = ytdlp.GetDuration(urlBox.Text); videoDuration = totalDuration; }
 
                 if (totalDuration <= 0) { WriteLog("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "DarkGreen"); }
                 else
@@ -758,8 +757,6 @@ namespace PirateParrot.App
             if (!TryGetInterval(startTime, durTime, out sStart, out sEnd, out durSec, out startFmt, out endFmt)) return;
 
             double totalDuration = videoDuration;
-            if (totalDuration <= 0) { SetStatus("Получаю длительность видео..."); WriteLog("Получаю длительность видео...", "Purple"); totalDuration = ytdlp.GetDuration(urlBox.Text); videoDuration = totalDuration; }
-
             if (totalDuration <= 0) { WriteLog("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "DarkGreen"); }
             else
             {

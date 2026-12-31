@@ -44,6 +44,7 @@ namespace PirateParrot.App
             };
 
             proc.Start();
+            try { proc.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
 

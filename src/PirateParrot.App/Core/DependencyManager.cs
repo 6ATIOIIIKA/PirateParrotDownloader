@@ -16,22 +16,21 @@ namespace PirateParrot.App
         {
             onProgress(5);
 
-            // yt-dlp: обновить, если есть; скачать, если нет
+            // yt-dlp: только проверка наличия. Никаких -U и сетевых запросов на старте:
+            // запуск yt-dlp.exe (PyInstaller onefile) распаковывает ~30 МБ в %TEMP% и вызывает лаги системы.
             try
             {
                 if (File.Exists(AppPaths.YtDlp))
                 {
-                    SetStatus(onProgress, "Обновление yt-dlp...", 10);
-                    var r = new ProcRun(AppPaths.YtDlp, "-U");
-                    try { r.Run(line => { }, () => false, 60); } finally { r.Dispose(); }
+                    SetStatus(onProgress, "yt-dlp готов", 20);
                     onProgress(45);
                 }
                 else
                 {
-                    SetStatus(onProgress, "Скачивание yt-dlp...", 8);
+                    SetStatus(onProgress, "Скачивание yt-dlp...", 10);
                     try
                     {
-                        DownloadFile(YtDlpUrl, AppPaths.YtDlp, onProgress, 10, 45);
+                        DownloadFile(YtDlpUrl, AppPaths.YtDlp, onProgress, 15, 45);
                     }
                     catch
                     {

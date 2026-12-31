@@ -51,6 +51,7 @@ namespace PirateParrot.App
                 {
                     p.StartInfo = psi;
                     p.Start();
+                    try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
                     var output = p.StandardOutput.ReadToEnd();
                     p.WaitForExit();
                     output = (output ?? "").Trim();

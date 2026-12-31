@@ -13,7 +13,7 @@ namespace PirateParrot.App
 
             try { Environment.SetEnvironmentVariable("DENO_DIR", System.IO.Path.Combine(AppPaths.AppDir, "deno_cache")); } catch { }
 
-            var main = new MainForm();
+            MainForm main = null;
 
             try
             {
@@ -29,14 +29,19 @@ namespace PirateParrot.App
 
                     dep.EnsureAll(delegate (int p) { splash.Percent = p; Application.DoEvents(); });
 
+                    // главное окно собираем под уже показанным сплэшем
+                    main = new MainForm();
+
                     splash.Status = "Готово";
                     splash.Percent = 100;
                     Application.DoEvents();
-                    Thread.Sleep(250);
+                    Thread.Sleep(150);
                     splash.Close();
                 }
             }
             catch { }
+
+            if (main == null) main = new MainForm();
 
             Application.Run(main);
         }
