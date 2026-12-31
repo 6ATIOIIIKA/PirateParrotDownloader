@@ -131,20 +131,20 @@ namespace PirateParrot.App
             gridIO.Controls.Add(lblUrl, 0, 0);
             gridIO.Controls.Add(lblFolder, 0, 1);
 
-            urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 1, 8, 1) };
+            urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 8, 2), Radius = 4 };
             urlBox = urlField.Box;
-            btnPaste = new RoundButton { Text = "📋", Size = new Size(26, 21), Radius = 5, Font = new Font("Segoe UI", 9f), TabStop = false };
+            btnPaste = new RoundButton { Text = "📋 Вставить", Size = new Size(74, 21), Radius = 5, Font = new Font("Segoe UI", 8.5f), TabStop = false };
             btnClearUrl = new RoundButton { Text = "✕", Size = new Size(24, 21), Radius = 5, Font = new Font("Segoe UI", 9f), TabStop = false, Visible = false };
             urlField.AddInnerButton(btnPaste);
             urlField.AddInnerButton(btnClearUrl);
             gridIO.Controls.Add(urlField, 1, 0);
 
-            folderField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 1, 8, 1) };
+            folderField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 8, 2), Radius = 4 };
             folderBox = folderField.Box;
             gridIO.Controls.Add(folderField, 1, 1);
 
-            btnOpenFolder = new RoundButton { Text = "📂 Открыть", Dock = DockStyle.Fill, Margin = new Padding(0, 1, 0, 1), Font = new Font("Segoe UI", 8.5f) };
-            btnBrowse = new RoundButton { Text = "Обзор...", Dock = DockStyle.Fill, Margin = new Padding(0, 1, 0, 1) };
+            btnOpenFolder = new RoundButton { Text = "📂 Открыть", Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 2), Font = new Font("Segoe UI", 8.5f) };
+            btnBrowse = new RoundButton { Text = "Обзор...", Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 2) };
             gridIO.Controls.Add(btnOpenFolder, 2, 0);
             gridIO.Controls.Add(btnBrowse, 2, 1);
 

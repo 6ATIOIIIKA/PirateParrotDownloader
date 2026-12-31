@@ -31,7 +31,7 @@ namespace PirateParrot.App
             MinimizeBox = false;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(600, 504);
+            ClientSize = new Size(600, 520);
             Font = new Font("Segoe UI", 9f);
             try { var ic = Res.Icon("parrot_head.ico"); if (ic != null) Icon = ic; } catch { }
 
@@ -45,13 +45,13 @@ namespace PirateParrot.App
             cardLook.Controls.Add(rbLight);
             cardLook.Controls.Add(rbDark);
 
-            cardUpdates = new RoundCard { Text = "Обновления", Location = new Point(14, 160), Size = new Size(572, 84) };
+            cardUpdates = new RoundCard { Text = "Обновления", Location = new Point(14, 160), Size = new Size(572, 100) };
             Controls.Add(cardUpdates);
             cbCheckUpdates = new CheckBox { Text = "Проверять обновления пакетов при запуске", AutoSize = true, Location = new Point(18, 32), Checked = checkUpdates };
             hintUpdate = new Label { Text = "При включённой галочке при запуске проверяется и обновляется yt-dlp. Снимите, если обновления не нужны или замедляют запуск.", Location = new Point(40, 56), Size = new Size(520, 30), Font = new Font("Segoe UI", 8.5f) };
             cardUpdates.Controls.AddRange(new Control[] { cbCheckUpdates, hintUpdate });
 
-            cardTime = new RoundCard { Text = "Формат ввода временных рамок (режимы 3 и 4)", Location = new Point(14, 254), Size = new Size(572, 190) };
+            cardTime = new RoundCard { Text = "Формат ввода временных рамок (режимы 3 и 4)", Location = new Point(14, 270), Size = new Size(572, 190) };
             Controls.Add(cardTime);
             rbMode1 = new RadioButton { Text = "Начало + Длительность", AutoSize = true, Location = new Point(18, 32), Checked = timeMode != 2 };
             rbMode2 = new RadioButton { Text = "От и До (точные таймкоды)", AutoSize = true, Location = new Point(18, 92), Checked = timeMode == 2 };
@@ -59,8 +59,8 @@ namespace PirateParrot.App
             hint2 = new Label { Text = "Задаётся начало и конец; длительность фрагмента считается автоматически.", Location = new Point(40, 116), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
             cardTime.Controls.AddRange(new Control[] { rbMode1, hint1, rbMode2, hint2 });
 
-            btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 456), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
-            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(490, 456), Size = new Size(96, 36) };
+            btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 472), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(490, 472), Size = new Size(96, 36) };
             Controls.Add(btnSave);
             Controls.Add(btnCancel);
             AcceptButton = btnSave;
