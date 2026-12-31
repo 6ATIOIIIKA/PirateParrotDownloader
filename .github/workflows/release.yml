@@ -85,12 +85,25 @@ jobs:
       - name: Build installer (single-file, embeds payload)
         run: dotnet publish src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/setup
 
+      - name: Build light installer (without engines, for silent updates)
+        shell: pwsh
+        run: |
+          $payload = "src/PirateParrot.Installer/payload"
+          if (Test-Path $payload) { Remove-Item $payload -Recurse -Force }
+          New-Item -ItemType Directory -Force $payload | Out-Null
+          Copy-Item out/app/* $payload -Recurse -Force
+          Copy-Item out/uninstall/* $payload -Recurse -Force
+          Compress-Archive -Path "$payload/*" -DestinationPath "src/PirateParrot.Installer/payload.zip" -Force
+          if (Test-Path "src/PirateParrot.Installer/obj") { Remove-Item "src/PirateParrot.Installer/obj" -Recurse -Force }
+          dotnet publish src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/setup-lite
+          Get-ChildItem out/setup-lite/PirateParrotDownloader-Setup.exe | Format-Table Name,Length
+
       - name: Prepare release artifact
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item out/setup/PirateParrotDownloader-Setup.exe release/PirateParrotDownloader-Setup.exe -Force
-          Copy-Item out/app/PirateParrotDownloader.exe release/PirateParrotDownloader.exe -Force
+          Copy-Item out/setup-lite/PirateParrotDownloader-Setup.exe release/PirateParrotDownloader-Setup-light.exe -Force
           Get-Item release/PirateParrotDownloader-Setup.exe | Format-Table Name,Length
 
       - name: Upload unsigned installer (for signing)
@@ -129,7 +142,7 @@ jobs:
           name: v${{ steps.ver.outputs.version }}
           files: |
             release/PirateParrotDownloader-Setup.exe
-            release/PirateParrotDownloader.exe
+            release/PirateParrotDownloader-Setup-light.exe
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

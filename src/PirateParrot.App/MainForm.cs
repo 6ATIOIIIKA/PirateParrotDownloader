@@ -54,7 +54,6 @@ namespace PirateParrot.App
             UpdateModePanels();
             ApplyTheme(Settings.LoadTheme());
             InitLogic();
-            AppUpdater.CleanupOldExe();
             Shown += delegate { if (Settings.LoadProgramAutoupdate()) CheckProgramUpdate(); };
         }
 
@@ -104,18 +103,14 @@ namespace PirateParrot.App
                     SetStatus("Ошибка обновления");
                     return;
                 }
-                string target = Path.Combine(AppPaths.AppDir, "PirateParrotDownloader.exe");
-                if (!AppUpdater.TrySelfReplace(file, target))
+                if (!AppUpdater.LaunchSilentUpdate(file, AppPaths.AppDir))
                 {
-                    try { File.Delete(file); } catch { }
-                    WriteLog("Не удалось заменить файл программы (возможно, заблокировано антивирусом).", "Red");
+                    WriteLog("Не удалось запустить установщик обновления (возможно, отклонён запрос прав администратора).", "Red");
                     SetStatus("Ошибка обновления");
                     return;
                 }
-                try { File.Delete(file); } catch { }
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { WorkingDirectory = AppPaths.AppDir, UseShellExecute = true }); } catch { }
-                WriteLog("Обновление установлено. Перезапуск программы...", "DarkGreen");
-                SetStatus("Перезапуск для обновления...");
+                WriteLog("Обновление загружено. Идёт установка, программа перезапустится...", "DarkGreen");
+                SetStatus("Установка обновления...");
                 try { BeginInvoke((Action)delegate { Close(); }); } catch { }
             });
             t.IsBackground = true;

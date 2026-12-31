@@ -14,7 +14,7 @@ namespace PirateParrot.App
     {
         private const string Owner = "6ATIOIIIKA";
         private const string Repo = "PirateParrotDownloader";
-        private const string AssetName = "PirateParrotDownloader.exe";
+        private const string AssetName = "PirateParrotDownloader-Setup-light.exe";
 
         public class ReleaseInfo
         {
@@ -83,7 +83,7 @@ namespace PirateParrot.App
         // Скачивает exe новой версии во временную папку. Возвращает путь к файлу или null.
         public static string Download(string url, Action<int> onProgress)
         {
-            string dest = Path.Combine(Path.GetTempPath(), "PirateParrotDownloader_update.exe");
+            string dest = Path.Combine(Path.GetTempPath(), "PirateParrotDownloader-Setup-light.exe");
             try
             {
                 var req = (HttpWebRequest)WebRequest.Create(url);
@@ -143,49 +143,18 @@ namespace PirateParrot.App
             catch { return false; }
         }
 
-        // Замена exe на лету, без сторонних процессов: работающий файл переименовывается (Windows это разрешает),
-        // новый копируется на его место. При неудаче — откат. Старый файл (.old) удаляется при следующем запуске.
-        public static bool TrySelfReplace(string newExe, string targetExe)
+        // Запуск установщика в тихом режиме: /S <папка> — установка без окна, /W — дождаться выхода приложения и только потом
+        // заменять файлы (запущенный exe перезаписать нельзя), /R — перезапустить программу после установки.
+        public static bool LaunchSilentUpdate(string installerPath, string targetDir)
         {
             try
             {
-                string old = targetExe + ".old";
-                try { if (File.Exists(old)) File.Delete(old); } catch { }
-                File.Move(targetExe, old);
-                try
-                {
-                    File.Copy(newExe, targetExe, true);
-                }
-                catch
-                {
-                    try { File.Move(old, targetExe); } catch { }
-                    return false;
-                }
+                var psi = new ProcessStartInfo(installerPath, "/S \"" + targetDir + "\" /W /R");
+                psi.UseShellExecute = true;
+                Process.Start(psi);
                 return true;
             }
             catch { return false; }
-        }
-
-        public static void CleanupOldExe()
-        {
-            try
-            {
-                string exe = Environment.ProcessPath;
-                if (string.IsNullOrEmpty(exe)) return;
-                string old = exe + ".old";
-                if (!File.Exists(old)) return;
-                var t = new System.Threading.Thread(delegate ()
-                {
-                    for (int i = 0; i < 20; i++)
-                    {
-                        try { File.Delete(old); return; }
-                        catch { System.Threading.Thread.Sleep(300); }
-                    }
-                });
-                t.IsBackground = true;
-                t.Start();
-            }
-            catch { }
         }
 
         private static string GetText(string url)
