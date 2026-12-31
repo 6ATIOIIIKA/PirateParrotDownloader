@@ -90,6 +90,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item out/setup/PirateParrotDownloader-Setup.exe release/PirateParrotDownloader-Setup.exe -Force
+          Copy-Item out/app/PirateParrotDownloader.exe release/PirateParrotDownloader.exe -Force
           Get-Item release/PirateParrotDownloader-Setup.exe | Format-Table Name,Length
 
       - name: Upload unsigned installer (for signing)
@@ -126,7 +127,9 @@ jobs:
         with:
           tag_name: v${{ steps.ver.outputs.version }}
           name: v${{ steps.ver.outputs.version }}
-          files: release/PirateParrotDownloader-Setup.exe
+          files: |
+            release/PirateParrotDownloader-Setup.exe
+            release/PirateParrotDownloader.exe
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

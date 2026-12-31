@@ -9,21 +9,23 @@ namespace PirateParrot.App
         public int ResultTimeMode = 1;
         public bool ResultDark;
         public bool ResultCheckUpdates;
+        public bool ResultAutoUpdate;
         public bool Saved;
 
         private readonly Action<bool> previewTheme;
         private RadioButton rbLight, rbDark, rbMode1, rbMode2;
-        private CheckBox cbCheckUpdates;
+        private CheckBox cbCheckUpdates, cbAutoUpdate;
         private RoundCard cardLook, cardTime, cardUpdates;
         private RoundButton btnSave, btnCancel;
-        private Label lblTitle, hint1, hint2, hintUpdate;
+        private Label lblTitle, hint1, hint2, hintUpdate, hintAuto;
 
-        public SettingsForm(int timeMode, bool isDark, bool checkUpdates, Action<bool> previewTheme)
+        public SettingsForm(int timeMode, bool isDark, bool checkUpdates, bool autoUpdate, Action<bool> previewTheme)
         {
             this.previewTheme = previewTheme;
             ResultTimeMode = timeMode;
             ResultDark = isDark;
             ResultCheckUpdates = checkUpdates;
+            ResultAutoUpdate = autoUpdate;
 
             Text = "Настройки";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -31,7 +33,7 @@ namespace PirateParrot.App
             MinimizeBox = false;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(600, 520);
+            ClientSize = new Size(600, 578);
             Font = new Font("Segoe UI", 9f);
             try { var ic = Res.Icon("parrot_head.ico"); if (ic != null) Icon = ic; } catch { }
 
@@ -45,13 +47,15 @@ namespace PirateParrot.App
             cardLook.Controls.Add(rbLight);
             cardLook.Controls.Add(rbDark);
 
-            cardUpdates = new RoundCard { Text = "Обновления", Location = new Point(14, 160), Size = new Size(572, 100) };
+            cardUpdates = new RoundCard { Text = "Обновления", Location = new Point(14, 160), Size = new Size(572, 158) };
             Controls.Add(cardUpdates);
             cbCheckUpdates = new CheckBox { Text = "Проверять обновления пакетов при запуске", AutoSize = true, Location = new Point(18, 32), Checked = checkUpdates };
             hintUpdate = new Label { Text = "При включённой галочке при запуске проверяется и обновляется yt-dlp. Снимите, если обновления не нужны или замедляют запуск.", Location = new Point(40, 56), Size = new Size(520, 30), Font = new Font("Segoe UI", 8.5f) };
-            cardUpdates.Controls.AddRange(new Control[] { cbCheckUpdates, hintUpdate });
+            cbAutoUpdate = new CheckBox { Text = "Автообновление программы при запуске", AutoSize = true, Location = new Point(18, 94), Checked = autoUpdate };
+            hintAuto = new Label { Text = "Проверяет новые версии программы на GitHub и предлагает обновиться (всегда с вопросом «да/нет»). Скачиваются только файлы программы — движки не перекачиваются.", Location = new Point(40, 118), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
+            cardUpdates.Controls.AddRange(new Control[] { cbCheckUpdates, hintUpdate, cbAutoUpdate, hintAuto });
 
-            cardTime = new RoundCard { Text = "Формат ввода временных рамок (режимы 3 и 4)", Location = new Point(14, 270), Size = new Size(572, 190) };
+            cardTime = new RoundCard { Text = "Формат ввода временных рамок (режимы 3 и 4)", Location = new Point(14, 328), Size = new Size(572, 190) };
             Controls.Add(cardTime);
             rbMode1 = new RadioButton { Text = "Начало + Длительность", AutoSize = true, Location = new Point(18, 32), Checked = timeMode != 2 };
             rbMode2 = new RadioButton { Text = "От и До (точные таймкоды)", AutoSize = true, Location = new Point(18, 92), Checked = timeMode == 2 };
@@ -59,8 +63,8 @@ namespace PirateParrot.App
             hint2 = new Label { Text = "Задаётся начало и конец; длительность фрагмента считается автоматически.", Location = new Point(40, 116), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
             cardTime.Controls.AddRange(new Control[] { rbMode1, hint1, rbMode2, hint2 });
 
-            btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 472), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
-            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(490, 472), Size = new Size(96, 36) };
+            btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 530), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(490, 530), Size = new Size(96, 36) };
             Controls.Add(btnSave);
             Controls.Add(btnCancel);
             AcceptButton = btnSave;
@@ -86,6 +90,7 @@ namespace PirateParrot.App
             ResultDark = rbDark.Checked;
             ResultTimeMode = rbMode2.Checked ? 2 : 1;
             ResultCheckUpdates = cbCheckUpdates.Checked;
+            ResultAutoUpdate = cbAutoUpdate.Checked;
             Saved = true;
             DialogResult = DialogResult.OK;
             Close();
@@ -116,7 +121,7 @@ namespace PirateParrot.App
             cardUpdates.CardColor = card; cardUpdates.BorderColor = border; cardUpdates.TitleColor = muted; cardUpdates.BackColor = card; cardUpdates.Invalidate();
             cardTime.CardColor = card; cardTime.BorderColor = border; cardTime.TitleColor = muted; cardTime.BackColor = card; cardTime.Invalidate();
 
-            foreach (Control r in new Control[] { rbLight, rbDark, rbMode1, rbMode2, cbCheckUpdates })
+            foreach (Control r in new Control[] { rbLight, rbDark, rbMode1, rbMode2, cbCheckUpdates, cbAutoUpdate })
             {
                 r.BackColor = card;
                 r.ForeColor = text;
@@ -124,6 +129,7 @@ namespace PirateParrot.App
             hint1.BackColor = card; hint1.ForeColor = muted;
             hint2.BackColor = card; hint2.ForeColor = muted;
             hintUpdate.BackColor = card; hintUpdate.ForeColor = muted;
+            hintAuto.BackColor = card; hintAuto.ForeColor = muted;
 
             btnSave.FillColor = accent; btnSave.BorderColor = accent; btnSave.TextColor = Color.White;
             btnSave.HoverFill = accentHover; btnSave.PressedFill = accentPressed; btnSave.BackColor = bg; btnSave.Invalidate();

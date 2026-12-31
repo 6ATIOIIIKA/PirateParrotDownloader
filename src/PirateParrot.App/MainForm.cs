@@ -54,6 +54,68 @@ namespace PirateParrot.App
             UpdateModePanels();
             ApplyTheme(Settings.LoadTheme());
             InitLogic();
+            Shown += delegate { if (Settings.LoadProgramAutoupdate()) CheckProgramUpdate(); };
+        }
+
+        private void CheckProgramUpdate()
+        {
+            if (operationInProgress) return;
+            var t = new System.Threading.Thread(delegate ()
+            {
+                AppUpdater.ReleaseInfo rel = null;
+                try { rel = AppUpdater.CheckLatest(); } catch { }
+                if (rel == null || !AppUpdater.IsNewer(rel.Version, AppInfo.Version)) return;
+                try { BeginInvoke((Action)delegate { PromptProgramUpdate(rel); }); } catch { }
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        private void PromptProgramUpdate(AppUpdater.ReleaseInfo rel)
+        {
+            if (IsDisposed || operationInProgress) return;
+            var res = MessageBox.Show(this,
+                "Доступна новая версия программы: v" + rel.Version + "\r\n" +
+                "Установлена версия: v" + AppInfo.Version + "\r\n\r\n" +
+                "Действительно обновить программу с версии " + AppInfo.Version + " до " + rel.Version + "?\r\n\r\n" +
+                "Будут скачаны только файлы программы (движки не затрагиваются), затем программа перезапустится.",
+                "Обновление программы", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (res != DialogResult.Yes) return;
+            RunProgramUpdate(rel);
+        }
+
+        private void RunProgramUpdate(AppUpdater.ReleaseInfo rel)
+        {
+            if (!AppUpdater.CanWriteTo(AppPaths.AppDir))
+            {
+                WriteLog("Обновление невозможно: нет прав на запись в папку программы (" + AppPaths.AppDir + "). Запусти программу от администратора.", "Red");
+                SetStatus("Обновление невозможно: нет прав на запись");
+                return;
+            }
+            WriteLog("Скачивание обновления программы v" + rel.Version + "...", "DarkGreen");
+            SetStatus("Скачивание обновления v" + rel.Version + "...");
+            var t = new System.Threading.Thread(delegate ()
+            {
+                string file = AppUpdater.Download(rel.DownloadUrl, delegate (int pct) { UpdateProgress(pct); });
+                if (file == null)
+                {
+                    WriteLog("Не удалось скачать обновление.", "Red");
+                    SetStatus("Ошибка обновления");
+                    return;
+                }
+                string target = Path.Combine(AppPaths.AppDir, "PirateParrotDownloader.exe");
+                if (!AppUpdater.ScheduleReplaceAndRestart(file, target))
+                {
+                    WriteLog("Не удалось запустить установку обновления.", "Red");
+                    SetStatus("Ошибка обновления");
+                    return;
+                }
+                WriteLog("Обновление загружено. Перезапуск программы...", "DarkGreen");
+                SetStatus("Перезапуск для обновления...");
+                try { BeginInvoke((Action)delegate { Close(); }); } catch { }
+            });
+            t.IsBackground = true;
+            t.Start();
         }
 
         private void InitLogic()
@@ -467,7 +529,7 @@ namespace PirateParrot.App
         private void OpenSettings()
         {
             bool originalDark = dark;
-            using (var sf = new SettingsForm(timeMode, dark, Settings.LoadCheckUpdates(), delegate (bool d) { ApplyTheme(d); }))
+            using (var sf = new SettingsForm(timeMode, dark, Settings.LoadCheckUpdates(), Settings.LoadProgramAutoupdate(), delegate (bool d) { ApplyTheme(d); }))
             {
                 if (sf.ShowDialog(this) == DialogResult.OK)
                 {
@@ -475,6 +537,7 @@ namespace PirateParrot.App
                     Settings.SaveTimeMode(timeMode);
                     Settings.SaveTheme(sf.ResultDark);
                     Settings.SaveCheckUpdates(sf.ResultCheckUpdates);
+                    Settings.SaveProgramAutoupdate(sf.ResultAutoUpdate);
                     ApplyTheme(sf.ResultDark);
                     ApplyTimeModeLabels();
                 }
