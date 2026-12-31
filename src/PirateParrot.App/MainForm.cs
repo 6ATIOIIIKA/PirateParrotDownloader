@@ -125,12 +125,12 @@ namespace PirateParrot.App
             Controls.Add(groupIO);
 
             // Единая сетка: подпись | поле | кнопка. Оба поля начинаются от одной вертикальной линии.
-            var gridIO = new TableLayoutPanel { Location = new Point(11, 20), Size = new Size(934, 56), ColumnCount = 3, RowCount = 2, Margin = new Padding(0) };
+            var gridIO = new TableLayoutPanel { Location = new Point(11, 26), Size = new Size(934, 62), ColumnCount = 3, RowCount = 2, Margin = new Padding(0) };
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108f));
-            gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 28f));
-            gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 28f));
+            gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 30f));
+            gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
             groupIO.Controls.Add(gridIO);
 
             lblUrl = new Label { Text = "Ссылка:", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
@@ -138,7 +138,7 @@ namespace PirateParrot.App
             gridIO.Controls.Add(lblUrl, 0, 0);
             gridIO.Controls.Add(lblFolder, 0, 1);
 
-            urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 8, 2), Radius = 4 };
+            urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 8, 4), Radius = 4 };
             urlBox = urlField.Box;
             btnPaste = new RoundButton { Text = "📋 Вставить", Size = new Size(74, 21), Radius = 5, Font = new Font("Segoe UI", 8.5f), TabStop = false };
             btnClearUrl = new RoundButton { Text = "✕", Size = new Size(24, 21), Radius = 5, Font = new Font("Segoe UI", 9f), TabStop = false, Visible = false };
@@ -146,12 +146,12 @@ namespace PirateParrot.App
             urlField.AddInnerButton(btnClearUrl);
             gridIO.Controls.Add(urlField, 1, 0);
 
-            folderField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 8, 2), Radius = 4 };
+            folderField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 6, 8, 2), Radius = 4 };
             folderBox = folderField.Box;
             gridIO.Controls.Add(folderField, 1, 1);
 
-            btnOpenFolder = new RoundButton { Text = "📂 Открыть", Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 2), Font = new Font("Segoe UI", 8.5f) };
-            btnBrowse = new RoundButton { Text = "Обзор...", Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 2) };
+            btnOpenFolder = new RoundButton { Text = "📂 Открыть", Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 4), Font = new Font("Segoe UI", 8.5f) };
+            btnBrowse = new RoundButton { Text = "Обзор...", Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 2) };
             gridIO.Controls.Add(btnOpenFolder, 2, 0);
             gridIO.Controls.Add(btnBrowse, 2, 1);
 
@@ -488,7 +488,7 @@ namespace PirateParrot.App
         private void LogFolderSelected(string dir)
         {
             WriteLogBig("ПАПКА СОХРАНЕНИЯ ВЫБРАНА: " + dir, "Green");
-            WriteLogBig("ВСЁ ГОТОВО — ВСТАВЬ ССЫЛКУ И НАЖМИ «СТАРТ».", "Green");
+            WriteLogBig("ВСЁ ГОТОВО — МОЖНО НАЧИНАТЬ РАБОТУ", "Green");
         }
 
         private void ShowFolderWarning()
@@ -508,7 +508,14 @@ namespace PirateParrot.App
                 {
                     int start = Math.Min(folderWarnStart, logBox.TextLength);
                     int len = Math.Min(folderWarnLen, logBox.TextLength - start);
-                    if (len > 0) { logBox.Select(start, len); logBox.SelectedText = ""; }
+                    if (len > 0)
+                    {
+                        bool ro = logBox.ReadOnly;
+                        logBox.ReadOnly = false;
+                        logBox.Select(start, len);
+                        logBox.SelectedText = "";
+                        logBox.ReadOnly = ro;
+                    }
                     folderWarnStart = -1; folderWarnLen = 0;
                 }
                 if (!folderOkLogged)
