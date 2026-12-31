@@ -17,6 +17,8 @@ namespace PirateParrot.App
         private RoundButton btnPaste, btnClearUrl, btnOpenFolder, btnBrowse, btnStart, btnCancel, btnSettings, btnHelp, btnDonate, btnExit;
         private ToolTip tips;
         private string lastOutputFile;
+        private int folderWarnStart = -1, folderWarnLen;
+        private bool folderOkLogged;
         private RoundButton btnGetDur, btnAudioGetDur;
         private Label lblUrl, lblFolder, lblSeg, lblSegHint, lblMode2Hint, lblMode3Hint, lblMode4Hint, lblAudioCutHint;
         private Label lblStart, lblDur, lblTotalDur, lblEndTimeTitle, durationLabel, endTimeLabel;
@@ -64,9 +66,14 @@ namespace PirateParrot.App
 
             if (string.IsNullOrWhiteSpace(folderBox.Text))
             {
-                WriteLogBig("!!! ПАПКА СОХРАНЕНИЯ МУЛЬТИМЕДИА НЕ ВЫБРАНА !!!", "OrangeRed");
-                WriteLogBig("НАЖМИ «ОБЗОР...» И ВЫБЕРИ ИЛИ СОЗДАЙ ПАПКУ ДЛЯ СОХРАНЕНИЯ ФАЙЛОВ.", "OrangeRed");
+                ShowFolderWarning();
             }
+            else
+            {
+                folderOkLogged = true;
+                LogFolderSelected(folderBox.Text.Trim());
+            }
+            folderBox.TextChanged += delegate { UpdateFolderStatus(); };
 
             btnStart.Click += delegate { DoStart(); };
             btnCancel.Click += delegate { if (operationInProgress) { cancelRequested = true; SetStatus("Отмена..."); WriteLog("Запрошена отмена...", "DarkGreen"); } };
@@ -475,6 +482,45 @@ namespace PirateParrot.App
                 {
                     ApplyTheme(originalDark);
                 }
+            }
+        }
+
+        private void LogFolderSelected(string dir)
+        {
+            WriteLogBig("ПАПКА СОХРАНЕНИЯ ВЫБРАНА: " + dir, "Green");
+            WriteLogBig("ВСЁ ГОТОВО — ВСТАВЬ ССЫЛКУ И НАЖМИ «СТАРТ».", "Green");
+        }
+
+        private void ShowFolderWarning()
+        {
+            folderWarnStart = logBox.TextLength;
+            WriteLogBig("!!! ПАПКА СОХРАНЕНИЯ МУЛЬТИМЕДИА НЕ ВЫБРАНА !!!", "OrangeRed");
+            WriteLogBig("НАЖМИ «ОБЗОР...» И ВЫБЕРИ ИЛИ СОЗДАЙ ПАПКУ ДЛЯ СОХРАНЕНИЯ ФАЙЛОВ.", "OrangeRed");
+            folderWarnLen = logBox.TextLength - folderWarnStart;
+        }
+
+        private void UpdateFolderStatus()
+        {
+            string dir = (folderBox.Text ?? "").Trim();
+            if (dir.Length > 0)
+            {
+                if (folderWarnStart >= 0)
+                {
+                    int start = Math.Min(folderWarnStart, logBox.TextLength);
+                    int len = Math.Min(folderWarnLen, logBox.TextLength - start);
+                    if (len > 0) { logBox.Select(start, len); logBox.SelectedText = ""; }
+                    folderWarnStart = -1; folderWarnLen = 0;
+                }
+                if (!folderOkLogged)
+                {
+                    folderOkLogged = true;
+                    LogFolderSelected(dir);
+                }
+            }
+            else
+            {
+                folderOkLogged = false;
+                if (folderWarnStart < 0) ShowFolderWarning();
             }
         }
 
