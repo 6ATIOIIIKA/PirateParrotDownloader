@@ -125,7 +125,7 @@ namespace PirateParrot.App
             Controls.Add(groupIO);
 
             // Единая сетка: подпись | поле | кнопка. Оба поля начинаются от одной вертикальной линии.
-            var gridIO = new TableLayoutPanel { Location = new Point(11, 20), Size = new Size(934, 60), ColumnCount = 3, RowCount = 2, Margin = new Padding(0) };
+            var gridIO = new TableLayoutPanel { Location = new Point(11, 20), Size = new Size(934, 56), ColumnCount = 3, RowCount = 2, Margin = new Padding(0) };
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108f));
