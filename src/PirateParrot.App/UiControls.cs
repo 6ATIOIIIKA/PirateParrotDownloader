@@ -160,7 +160,7 @@ public class RoundProgress : Control {
     public Color FillStart = Color.Empty;
     public Color FillEnd = Color.Empty;
     public RoundProgress() {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw, true);
         MarqueeAnimationSpeed = 30;
         _timer = new Timer();
         _timer.Interval = 40;

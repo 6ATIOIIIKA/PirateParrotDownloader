@@ -165,7 +165,7 @@ namespace PirateParrot.App
         {
             groupMode = new RoundCard { Text = "Режим", Location = new Point(12, 12), Size = new Size(960, 60), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupMode);
-            var tableMode = new TableLayoutPanel { Location = new Point(10, 22), Size = new Size(940, 34), ColumnCount = 2, RowCount = 1, BackColor = Color.White, Margin = new Padding(0) };
+            var tableMode = new TableLayoutPanel { Location = new Point(10, 22), Size = new Size(940, 34), ColumnCount = 2, RowCount = 1, BackColor = Color.White, Margin = new Padding(0), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             tableMode.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
@@ -187,7 +187,7 @@ namespace PirateParrot.App
             Controls.Add(groupIO);
 
             // Единая сетка: подпись | поле | кнопка. Оба поля начинаются от одной вертикальной линии.
-            var gridIO = new TableLayoutPanel { Location = new Point(11, 26), Size = new Size(934, 62), ColumnCount = 3, RowCount = 2, Margin = new Padding(0) };
+            var gridIO = new TableLayoutPanel { Location = new Point(11, 26), Size = new Size(934, 62), ColumnCount = 3, RowCount = 2, Margin = new Padding(0), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108f));
