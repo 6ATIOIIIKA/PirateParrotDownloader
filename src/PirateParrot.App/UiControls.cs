@@ -103,6 +103,49 @@ public class RoundCard : GroupBox {
     }
 }
 
+public class InputField : Panel {
+    public readonly TextBox Box;
+    public Color FillColor = Color.Empty;
+    public Color BorderColor = Color.Empty;
+    public int Radius = 6;
+    private readonly System.Collections.Generic.List<Control> inner = new System.Collections.Generic.List<Control>();
+    public InputField() {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        Box = new TextBox { BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9f), BackColor = ThemePalette.InputBack, ForeColor = ThemePalette.Text };
+        Controls.Add(Box);
+        Box.GotFocus += delegate { Invalidate(); };
+        Box.LostFocus += delegate { Invalidate(); };
+    }
+    public void AddInnerButton(Control c) { inner.Add(c); Controls.Add(c); LayoutInner(); }
+    public void LayoutInner() {
+        int right = Width - 4;
+        for (int i = inner.Count - 1; i >= 0; i--) {
+            var b = inner[i];
+            if (!b.Visible) continue;
+            b.Location = new Point(right - b.Width, (Height - b.Height) / 2);
+            right -= b.Width + 2;
+        }
+        int left = 8;
+        Box.Location = new Point(left, (Height - Box.Height) / 2);
+        Box.Width = Math.Max(10, right - left - 2);
+    }
+    protected override void OnLayout(LayoutEventArgs e) { base.OnLayout(e); LayoutInner(); }
+    protected override void OnPaint(PaintEventArgs e) {
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        Color bg = (BackColor == Color.Transparent || BackColor == Color.Empty) ? ThemePalette.Card : BackColor;
+        g.Clear(bg);
+        Color fill = (FillColor != Color.Empty) ? FillColor : ThemePalette.InputBack;
+        Color bc = (BorderColor != Color.Empty) ? BorderColor : ThemePalette.InputBorder;
+        if (Box.Focused) bc = ThemePalette.Accent;
+        var r = new Rectangle(0, 0, Width - 1, Height - 1);
+        using (var path = UiDraw.RoundRect(r, Radius)) {
+            using (var b = new SolidBrush(fill)) g.FillPath(b, path);
+            using (var p = new Pen(bc, 1f)) g.DrawPath(p, path);
+        }
+    }
+}
+
 public class RoundProgress : Control {
     private int _min = 0, _max = 100, _value = 0;
     private string _style = "Blocks";

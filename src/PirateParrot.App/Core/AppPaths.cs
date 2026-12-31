@@ -10,5 +10,6 @@ namespace PirateParrot.App
         public static string SavePathFile { get { return Path.Combine(AppDir, "save_path.txt"); } }
         public static string ThemeFile { get { return Path.Combine(AppDir, "PirateParrotDownloader.theme"); } }
         public static string TimeModeFile { get { return Path.Combine(AppDir, "time_mode.txt"); } }
+        public static string UpdateCheckFile { get { return Path.Combine(AppDir, "check_updates.txt"); } }
     }
 }

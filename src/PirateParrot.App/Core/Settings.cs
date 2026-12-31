@@ -60,5 +60,20 @@ namespace PirateParrot.App
         {
             try { File.WriteAllText(AppPaths.TimeModeFile, mode == 2 ? "2" : "1"); } catch { }
         }
+
+        public static bool LoadCheckUpdates()
+        {
+            try
+            {
+                if (File.Exists(AppPaths.UpdateCheckFile)) return File.ReadAllText(AppPaths.UpdateCheckFile).Trim() != "0";
+            }
+            catch { }
+            return true; // по умолчанию — проверять обновления при запуске
+        }
+
+        public static void SaveCheckUpdates(bool on)
+        {
+            try { File.WriteAllText(AppPaths.UpdateCheckFile, on ? "1" : "0"); } catch { }
+        }
     }
 }

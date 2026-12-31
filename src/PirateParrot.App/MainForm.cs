@@ -13,7 +13,10 @@ namespace PirateParrot.App
         private RoundCard groupMode, groupIO, groupParams;
         private RadioButton radioMode1, radioMode2, radioMode3, radioMode4;
         private TextBox urlBox, folderBox;
-        private RoundButton btnPaste, btnBrowse, btnStart, btnCancel, btnSettings, btnHelp, btnDonate, btnExit;
+        private InputField urlField, folderField;
+        private RoundButton btnPaste, btnClearUrl, btnOpenFolder, btnBrowse, btnStart, btnCancel, btnSettings, btnHelp, btnDonate, btnExit;
+        private ToolTip tips;
+        private string lastOutputFile;
         private RoundButton btnGetDur, btnAudioGetDur;
         private Label lblUrl, lblFolder, lblSeg, lblSegHint, lblMode2Hint, lblMode3Hint, lblMode4Hint, lblAudioCutHint;
         private Label lblStart, lblDur, lblTotalDur, lblEndTimeTitle, durationLabel, endTimeLabel;
@@ -75,6 +78,8 @@ namespace PirateParrot.App
                 videoDuration = 0;
                 durationLabel.Text = "--:--:--"; durationLabel.ForeColor = Color.Gray;
                 audioDurationLabel.Text = "--:--:--"; audioDurationLabel.ForeColor = Color.Gray;
+                bool has = urlBox.Text.Length > 0;
+                if (btnClearUrl.Visible != has) { btnClearUrl.Visible = has; urlField.LayoutInner(); }
             };
 
             FormClosing += delegate (object s, FormClosingEventArgs e)
@@ -111,18 +116,42 @@ namespace PirateParrot.App
 
             groupIO = new RoundCard { Text = "Источник и папка сохранения", Location = new Point(12, 82), Size = new Size(960, 100), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupIO);
-            lblUrl = new Label { Text = "Ссылка:", Location = new Point(15, 27), Size = new Size(60, 20) };
-            groupIO.Controls.Add(lblUrl);
-            urlBox = new TextBox { Location = new Point(80, 24), Size = new Size(760, 25), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Segoe UI", 9f) };
-            groupIO.Controls.Add(urlBox);
-            btnPaste = new RoundButton { Text = "Вставить", Location = new Point(850, 23), Size = new Size(95, 27), Anchor = AnchorStyles.Top | AnchorStyles.Right };
-            groupIO.Controls.Add(btnPaste);
-            lblFolder = new Label { Text = "Сохранять в:", Location = new Point(15, 63), Size = new Size(95, 20) };
-            groupIO.Controls.Add(lblFolder);
-            folderBox = new TextBox { Location = new Point(115, 60), Size = new Size(725, 25), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Segoe UI", 9f) };
-            groupIO.Controls.Add(folderBox);
-            btnBrowse = new RoundButton { Text = "Обзор...", Location = new Point(850, 59), Size = new Size(95, 27), Anchor = AnchorStyles.Top | AnchorStyles.Right };
-            groupIO.Controls.Add(btnBrowse);
+
+            // Единая сетка: подпись | поле | кнопка. Оба поля начинаются от одной вертикальной линии.
+            var gridIO = new TableLayoutPanel { Location = new Point(11, 20), Size = new Size(934, 60), ColumnCount = 3, RowCount = 2, Margin = new Padding(0) };
+            gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105f));
+            gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108f));
+            gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 28f));
+            gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 28f));
+            groupIO.Controls.Add(gridIO);
+
+            lblUrl = new Label { Text = "Ссылка:", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
+            lblFolder = new Label { Text = "Сохранять в:", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
+            gridIO.Controls.Add(lblUrl, 0, 0);
+            gridIO.Controls.Add(lblFolder, 0, 1);
+
+            urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 1, 8, 1) };
+            urlBox = urlField.Box;
+            btnPaste = new RoundButton { Text = "📋", Size = new Size(26, 21), Radius = 5, Font = new Font("Segoe UI", 9f), TabStop = false };
+            btnClearUrl = new RoundButton { Text = "✕", Size = new Size(24, 21), Radius = 5, Font = new Font("Segoe UI", 9f), TabStop = false, Visible = false };
+            urlField.AddInnerButton(btnPaste);
+            urlField.AddInnerButton(btnClearUrl);
+            gridIO.Controls.Add(urlField, 1, 0);
+
+            folderField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 1, 8, 1) };
+            folderBox = folderField.Box;
+            gridIO.Controls.Add(folderField, 1, 1);
+
+            btnOpenFolder = new RoundButton { Text = "📂 Открыть", Dock = DockStyle.Fill, Margin = new Padding(0, 1, 0, 1), Font = new Font("Segoe UI", 8.5f) };
+            btnBrowse = new RoundButton { Text = "Обзор...", Dock = DockStyle.Fill, Margin = new Padding(0, 1, 0, 1) };
+            gridIO.Controls.Add(btnOpenFolder, 2, 0);
+            gridIO.Controls.Add(btnBrowse, 2, 1);
+
+            tips = new ToolTip();
+            tips.SetToolTip(btnPaste, "Вставить ссылку из буфера обмена");
+            tips.SetToolTip(btnClearUrl, "Очистить поле");
+            tips.SetToolTip(btnOpenFolder, "Открыть папку с последним скачанным файлом");
 
             groupParams = new RoundCard { Text = "Параметры режима", Location = new Point(12, 192), Size = new Size(960, 140), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupParams);
@@ -242,6 +271,8 @@ namespace PirateParrot.App
                 Close();
             };
             btnPaste.Click += delegate { try { if (Clipboard.ContainsText()) urlBox.Text = Clipboard.GetText().Trim(); } catch { } };
+            btnClearUrl.Click += delegate { urlBox.Text = ""; urlBox.Focus(); };
+            btnOpenFolder.Click += delegate { OpenLastFolder(); };
             btnBrowse.Click += delegate { using (var dlg = new FolderBrowserDialog()) { dlg.Description = "Куда сохранять готовые файлы?"; dlg.ShowNewFolderButton = true; if (dlg.ShowDialog(this) == DialogResult.OK) { folderBox.Text = dlg.SelectedPath; Settings.SaveSavePath(dlg.SelectedPath); } } };
 
             btnHelp.Click += delegate
@@ -429,13 +460,14 @@ namespace PirateParrot.App
         private void OpenSettings()
         {
             bool originalDark = dark;
-            using (var sf = new SettingsForm(timeMode, dark, delegate (bool d) { ApplyTheme(d); }))
+            using (var sf = new SettingsForm(timeMode, dark, Settings.LoadCheckUpdates(), delegate (bool d) { ApplyTheme(d); }))
             {
                 if (sf.ShowDialog(this) == DialogResult.OK)
                 {
                     timeMode = sf.ResultTimeMode;
                     Settings.SaveTimeMode(timeMode);
                     Settings.SaveTheme(sf.ResultDark);
+                    Settings.SaveCheckUpdates(sf.ResultCheckUpdates);
                     ApplyTheme(sf.ResultDark);
                     ApplyTimeModeLabels();
                 }
@@ -444,6 +476,37 @@ namespace PirateParrot.App
                     ApplyTheme(originalDark);
                 }
             }
+        }
+
+        private void OpenLastFolder()
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(lastOutputFile) && File.Exists(lastOutputFile))
+                {
+                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + lastOutputFile + "\"");
+                    return;
+                }
+                var dir = (folderBox.Text ?? "").Trim();
+                if (dir.Length > 0 && Directory.Exists(dir))
+                {
+                    System.Diagnostics.Process.Start("explorer.exe", "\"" + dir + "\"");
+                    return;
+                }
+                MessageBox.Show(this, "Папка сохранения не выбрана или не существует.", "Открыть папку", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) { WriteLog("Не удалось открыть папку: " + ex.Message, "Red"); }
+        }
+
+        private string NewestFile(string pattern)
+        {
+            try
+            {
+                if (Directory.Exists(saveDir))
+                    return Directory.GetFiles(saveDir, pattern).Where(f => !f.EndsWith(".part")).OrderByDescending(f => File.GetLastWriteTime(f)).FirstOrDefault();
+            }
+            catch { }
+            return null;
         }
 
         private void UpdateModePanels()
@@ -645,6 +708,7 @@ namespace PirateParrot.App
                 WriteLog("Скачивание не удалось.", "Red");
                 return;
             }
+            lastOutputFile = NewestFile("*.mp4");
             UpdateProgress(100);
             WriteLog("\nУСПЕХ! Видео скачано в: " + folderBox.Text, "Green");
             SetStatus("Готово.");
@@ -680,6 +744,7 @@ namespace PirateParrot.App
             {
                 try { File.Delete(videoPath); } catch { }
             }
+            lastOutputFile = NewestFile("*.mp4");
             WriteLog("\nУСПЕХ! Части (video [дата] 1.mp4, 2.mp4...) в: " + folderBox.Text, "Green");
             SetStatus("Готово.");
         }
@@ -733,6 +798,7 @@ namespace PirateParrot.App
                 try { File.Delete(fullFile); } catch { }
 
                 if (!File.Exists(fragFile)) { WriteLog("Не удалось вырезать фрагмент.", "Red"); return; }
+                lastOutputFile = fragFile;
                 UpdateProgress(100);
                 WriteLog("\nУСПЕХ! MP3 в: " + folderBox.Text, "Green");
                 SetStatus("Готово.");
@@ -743,6 +809,7 @@ namespace PirateParrot.App
                 var extra = new[] { "-f", "bestaudio", "-x", "--audio-format", "mp3" };
                 var template = "%(title)s [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "].%(ext)s";
                 if (!ytdlp.Download(urlBox.Text, saveDir, template, extra, "*.mp3")) { WriteLog("Скачивание не удалось.", "Red"); return; }
+                lastOutputFile = NewestFile("*.mp3");
                 UpdateProgress(100);
                 WriteLog("\nУСПЕХ! MP3 в: " + folderBox.Text, "Green");
                 SetStatus("Готово.");
@@ -800,6 +867,7 @@ namespace PirateParrot.App
             try { File.Delete(fullFile); } catch { }
 
             if (!File.Exists(fragFile)) { WriteLog("Не удалось вырезать фрагмент.", "Red"); return; }
+            lastOutputFile = fragFile;
             UpdateProgress(100);
             WriteLog("\nУСПЕХ! Фрагмент скачан в: " + folderBox.Text, "Green");
             SetStatus("Готово.");
@@ -916,6 +984,20 @@ namespace PirateParrot.App
                 else if (child is RoundButton rb)
                 {
                     rb.BackColor = vbg; rb.FillColor = _styleBtnFill; rb.BorderColor = _styleBtnBorder; rb.TextColor = _styleText; rb.HoverFill = _styleBtnHover; rb.PressedFill = _styleBtnPressed; rb.Invalidate();
+                }
+                else if (child is InputField inf)
+                {
+                    inf.BackColor = vbg;
+                    inf.FillColor = _styleInputBg; inf.BorderColor = _styleBorder;
+                    inf.Box.BackColor = _styleInputBg; inf.Box.ForeColor = _styleText;
+                    foreach (Control ic in inf.Controls)
+                    {
+                        if (ic is RoundButton irb)
+                        {
+                            irb.BackColor = _styleInputBg; irb.FillColor = _styleBtnFill; irb.BorderColor = _styleBtnBorder; irb.TextColor = _styleText; irb.HoverFill = _styleBtnHover; irb.PressedFill = _styleBtnPressed; irb.Invalidate();
+                        }
+                    }
+                    inf.Invalidate();
                 }
                 else if (child is Panel p) { p.BackColor = vbg; StyleNode(p, vbg); }
                 else if (child is RichTextBox rtb) { rtb.BackColor = _styleLogBg; rtb.ForeColor = _styleText; }

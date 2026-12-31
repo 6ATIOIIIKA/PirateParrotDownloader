@@ -8,19 +8,22 @@ namespace PirateParrot.App
     {
         public int ResultTimeMode = 1;
         public bool ResultDark;
+        public bool ResultCheckUpdates;
         public bool Saved;
 
         private readonly Action<bool> previewTheme;
         private RadioButton rbLight, rbDark, rbMode1, rbMode2;
-        private RoundCard cardLook, cardTime;
+        private CheckBox cbCheckUpdates;
+        private RoundCard cardLook, cardTime, cardUpdates;
         private RoundButton btnSave, btnCancel;
-        private Label lblTitle, hint1, hint2;
+        private Label lblTitle, hint1, hint2, hintUpdate;
 
-        public SettingsForm(int timeMode, bool isDark, Action<bool> previewTheme)
+        public SettingsForm(int timeMode, bool isDark, bool checkUpdates, Action<bool> previewTheme)
         {
             this.previewTheme = previewTheme;
             ResultTimeMode = timeMode;
             ResultDark = isDark;
+            ResultCheckUpdates = checkUpdates;
 
             Text = "Настройки";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -28,7 +31,7 @@ namespace PirateParrot.App
             MinimizeBox = false;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(600, 432);
+            ClientSize = new Size(600, 504);
             Font = new Font("Segoe UI", 9f);
             try { var ic = Res.Icon("parrot_head.ico"); if (ic != null) Icon = ic; } catch { }
 
@@ -42,7 +45,13 @@ namespace PirateParrot.App
             cardLook.Controls.Add(rbLight);
             cardLook.Controls.Add(rbDark);
 
-            cardTime = new RoundCard { Text = "Формат ввода временных рамок (режимы 3 и 4)", Location = new Point(14, 160), Size = new Size(572, 190) };
+            cardUpdates = new RoundCard { Text = "Обновления", Location = new Point(14, 160), Size = new Size(572, 84) };
+            Controls.Add(cardUpdates);
+            cbCheckUpdates = new CheckBox { Text = "Проверять обновления пакетов при запуске", AutoSize = true, Location = new Point(18, 32), Checked = checkUpdates };
+            hintUpdate = new Label { Text = "При включённой галочке при запуске проверяется и обновляется yt-dlp. Снимите, если обновления не нужны или замедляют запуск.", Location = new Point(40, 56), Size = new Size(520, 30), Font = new Font("Segoe UI", 8.5f) };
+            cardUpdates.Controls.AddRange(new Control[] { cbCheckUpdates, hintUpdate });
+
+            cardTime = new RoundCard { Text = "Формат ввода временных рамок (режимы 3 и 4)", Location = new Point(14, 254), Size = new Size(572, 190) };
             Controls.Add(cardTime);
             rbMode1 = new RadioButton { Text = "Начало + Длительность", AutoSize = true, Location = new Point(18, 32), Checked = timeMode != 2 };
             rbMode2 = new RadioButton { Text = "От и До (точные таймкоды)", AutoSize = true, Location = new Point(18, 92), Checked = timeMode == 2 };
@@ -50,8 +59,8 @@ namespace PirateParrot.App
             hint2 = new Label { Text = "Задаётся начало и конец; длительность фрагмента считается автоматически.", Location = new Point(40, 116), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
             cardTime.Controls.AddRange(new Control[] { rbMode1, hint1, rbMode2, hint2 });
 
-            btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 386), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
-            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(490, 386), Size = new Size(96, 36) };
+            btnSave = new RoundButton { Text = "Сохранить", Location = new Point(366, 456), Size = new Size(116, 36), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(490, 456), Size = new Size(96, 36) };
             Controls.Add(btnSave);
             Controls.Add(btnCancel);
             AcceptButton = btnSave;
@@ -76,6 +85,7 @@ namespace PirateParrot.App
         {
             ResultDark = rbDark.Checked;
             ResultTimeMode = rbMode2.Checked ? 2 : 1;
+            ResultCheckUpdates = cbCheckUpdates.Checked;
             Saved = true;
             DialogResult = DialogResult.OK;
             Close();
@@ -103,15 +113,17 @@ namespace PirateParrot.App
             lblTitle.ForeColor = text;
 
             cardLook.CardColor = card; cardLook.BorderColor = border; cardLook.TitleColor = muted; cardLook.BackColor = card; cardLook.Invalidate();
+            cardUpdates.CardColor = card; cardUpdates.BorderColor = border; cardUpdates.TitleColor = muted; cardUpdates.BackColor = card; cardUpdates.Invalidate();
             cardTime.CardColor = card; cardTime.BorderColor = border; cardTime.TitleColor = muted; cardTime.BackColor = card; cardTime.Invalidate();
 
-            foreach (Control r in new Control[] { rbLight, rbDark, rbMode1, rbMode2 })
+            foreach (Control r in new Control[] { rbLight, rbDark, rbMode1, rbMode2, cbCheckUpdates })
             {
                 r.BackColor = card;
                 r.ForeColor = text;
             }
             hint1.BackColor = card; hint1.ForeColor = muted;
             hint2.BackColor = card; hint2.ForeColor = muted;
+            hintUpdate.BackColor = card; hintUpdate.ForeColor = muted;
 
             btnSave.FillColor = accent; btnSave.BorderColor = accent; btnSave.TextColor = Color.White;
             btnSave.HoverFill = accentHover; btnSave.PressedFill = accentPressed; btnSave.BackColor = bg; btnSave.Invalidate();
