@@ -33,10 +33,10 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Publish app (self-contained single-file)
-        run: dotnet publish src/PirateParrot.App/PirateParrot.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/app
+        run: dotnet publish src/PirateParrot.App/PirateParrot.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/app
 
       - name: Publish uninstaller (self-contained single-file)
-        run: dotnet publish src/PirateParrot.Uninstaller/PirateParrot.Uninstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/uninstall
+        run: dotnet publish src/PirateParrot.Uninstaller/PirateParrot.Uninstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/uninstall
 
       - name: Download yt-dlp / ffmpeg / deno
         shell: pwsh
@@ -76,14 +76,14 @@ jobs:
           $payload = "src/PirateParrot.Installer/payload"
           if (Test-Path $payload) { Remove-Item $payload -Recurse -Force }
           New-Item -ItemType Directory -Force $payload | Out-Null
-          Copy-Item out/app/* $payload -Recurse -Force
-          Copy-Item out/uninstall/* $payload -Recurse -Force
+          Get-ChildItem out/app -File | Where-Object { $_.Extension -ne '.pdb' } | Copy-Item -Destination $payload -Force
+          Get-ChildItem out/uninstall -File | Where-Object { $_.Extension -ne '.pdb' } | Copy-Item -Destination $payload -Force
           Copy-Item out/deps/* $payload -Recurse -Force
           Compress-Archive -Path "$payload/*" -DestinationPath "src/PirateParrot.Installer/payload.zip" -Force
           Get-ChildItem $payload | Format-Table Name,Length
 
       - name: Build installer (single-file, embeds payload)
-        run: dotnet publish src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/setup
+        run: dotnet publish src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/setup
 
       - name: Build light installer (without engines, for silent updates)
         shell: pwsh
@@ -91,11 +91,11 @@ jobs:
           $payload = "src/PirateParrot.Installer/payload"
           if (Test-Path $payload) { Remove-Item $payload -Recurse -Force }
           New-Item -ItemType Directory -Force $payload | Out-Null
-          Copy-Item out/app/* $payload -Recurse -Force
-          Copy-Item out/uninstall/* $payload -Recurse -Force
+          Get-ChildItem out/app -File | Where-Object { $_.Extension -ne '.pdb' } | Copy-Item -Destination $payload -Force
+          Get-ChildItem out/uninstall -File | Where-Object { $_.Extension -ne '.pdb' } | Copy-Item -Destination $payload -Force
           Compress-Archive -Path "$payload/*" -DestinationPath "src/PirateParrot.Installer/payload.zip" -Force
           if (Test-Path "src/PirateParrot.Installer/obj") { Remove-Item "src/PirateParrot.Installer/obj" -Recurse -Force }
-          dotnet publish src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/setup-lite
+          dotnet publish src/PirateParrot.Installer/PirateParrot.Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -p:IncludeSourceRevisionInInformationalVersion=false -o out/setup-lite
           Get-ChildItem out/setup-lite/PirateParrotDownloader-Setup.exe | Format-Table Name,Length
 
       - name: Prepare release artifact
