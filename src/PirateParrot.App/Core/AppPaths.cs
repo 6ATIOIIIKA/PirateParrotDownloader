@@ -12,5 +12,6 @@ namespace PirateParrot.App
         public static string TimeModeFile { get { return Path.Combine(AppDir, "time_mode.txt"); } }
         public static string UpdateCheckFile { get { return Path.Combine(AppDir, "check_updates.txt"); } }
         public static string ProgramUpdateFile { get { return Path.Combine(AppDir, "program_autoupdate.txt"); } }
+        public static string LanguageFile { get { return Path.Combine(AppDir, "lang.txt"); } }
     }
 }

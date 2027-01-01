@@ -75,11 +75,11 @@ namespace PirateParrot.App
         {
             if (IsDisposed || operationInProgress) return;
             var res = MessageBox.Show(this,
-                "Доступна новая версия программы: v" + rel.Version + "\r\n" +
-                "Установлена версия: v" + AppInfo.Version + "\r\n\r\n" +
-                "Действительно обновить программу с версии " + AppInfo.Version + " до " + rel.Version + "?\r\n\r\n" +
-                "Будут скачаны только файлы программы (движки не затрагиваются), затем программа перезапустится.",
-                "Обновление программы", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                Loc.S("Доступна новая версия программы: v", "A new app version is available: v") + rel.Version + "\r\n" +
+                Loc.S("Установлена версия: v", "Installed version: v") + AppInfo.Version + "\r\n\r\n" +
+                Loc.S("Действительно обновить программу с версии ", "Update the app from version ") + AppInfo.Version + Loc.S(" до ", " to ") + rel.Version + "?\r\n\r\n" +
+                Loc.S("Будут скачаны только файлы программы (движки не затрагиваются), затем программа перезапустится.", "Only the app files will be downloaded (the engines are not touched), then the app will restart."),
+                Loc.S("Обновление программы", "App update"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (res != DialogResult.Yes) return;
             RunProgramUpdate(rel);
         }
@@ -88,29 +88,29 @@ namespace PirateParrot.App
         {
             if (!AppUpdater.CanWriteTo(AppPaths.AppDir))
             {
-                WriteLog("Обновление невозможно: нет прав на запись в папку программы (" + AppPaths.AppDir + "). Запусти программу от администратора.", "Red");
-                SetStatus("Обновление невозможно: нет прав на запись");
+                WriteLog(Loc.S("Обновление невозможно: нет прав на запись в папку программы (", "Update not possible: no write permission to the app folder (") + AppPaths.AppDir + Loc.S("). Запусти программу от администратора.", "). Run the app as administrator."), "Red");
+                SetStatus(Loc.S("Обновление невозможно: нет прав на запись", "Update not possible: no write permission"));
                 return;
             }
-            WriteLog("Скачивание обновления программы v" + rel.Version + "...", "DarkGreen");
-            SetStatus("Скачивание обновления v" + rel.Version + "...");
+            WriteLog(Loc.S("Скачивание обновления программы v", "Downloading app update v") + rel.Version + "...", "DarkGreen");
+            SetStatus(Loc.S("Скачивание обновления v", "Downloading update v") + rel.Version + "...");
             var t = new System.Threading.Thread(delegate ()
             {
                 string file = AppUpdater.Download(rel.DownloadUrl, delegate (int pct) { UpdateProgress(pct); });
                 if (file == null)
                 {
-                    WriteLog("Не удалось скачать обновление.", "Red");
-                    SetStatus("Ошибка обновления");
+                    WriteLog(Loc.S("Не удалось скачать обновление.", "Failed to download the update."), "Red");
+                    SetStatus(Loc.S("Ошибка обновления", "Update error"));
                     return;
                 }
                 if (!AppUpdater.LaunchSilentUpdate(file, AppPaths.AppDir))
                 {
-                    WriteLog("Не удалось запустить установщик обновления (возможно, отклонён запрос прав администратора).", "Red");
-                    SetStatus("Ошибка обновления");
+                    WriteLog(Loc.S("Не удалось запустить установщик обновления (возможно, отклонён запрос прав администратора).", "Failed to start the update installer (the administrator permission prompt may have been declined)."), "Red");
+                    SetStatus(Loc.S("Ошибка обновления", "Update error"));
                     return;
                 }
-                WriteLog("Обновление загружено. Идёт установка, программа перезапустится...", "DarkGreen");
-                SetStatus("Установка обновления...");
+                WriteLog(Loc.S("Обновление загружено. Идёт установка, программа перезапустится...", "Update downloaded. Installing, the app will restart..."), "DarkGreen");
+                SetStatus(Loc.S("Установка обновления...", "Installing update..."));
                 try { BeginInvoke((Action)delegate { Close(); }); } catch { }
             });
             t.IsBackground = true;
@@ -137,7 +137,7 @@ namespace PirateParrot.App
             folderBox.TextChanged += delegate { UpdateFolderStatus(); };
 
             btnStart.Click += delegate { DoStart(); };
-            btnCancel.Click += delegate { if (operationInProgress) { cancelRequested = true; SetStatus("Отмена..."); WriteLog("Запрошена отмена...", "DarkGreen"); } };
+            btnCancel.Click += delegate { if (operationInProgress) { cancelRequested = true; SetStatus(Loc.S("Отмена...", "Cancelling...")); WriteLog(Loc.S("Запрошена отмена...", "Cancel requested..."), "DarkGreen"); } };
             btnGetDur.Click += delegate { FetchDuration(btnGetDur); };
             btnAudioGetDur.Click += delegate { FetchDuration(btnAudioGetDur); };
 
@@ -155,24 +155,24 @@ namespace PirateParrot.App
                 if (operationInProgress && !cancelRequested)
                 {
                     e.Cancel = true;
-                    MessageBox.Show(this, "Дождись завершения операции или нажми «Отмена».", "Подожди", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, Loc.S("Дождись завершения операции или нажми «Отмена».", "Wait for the operation to finish or press «Cancel»."), Loc.S("Подожди", "Please wait"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             };
         }
 
         private void BuildUi()
         {
-            groupMode = new RoundCard { Text = "Режим", Location = new Point(12, 12), Size = new Size(960, 60), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            groupMode = new RoundCard { Text = Loc.S("Режим", "Mode"), Location = new Point(12, 12), Size = new Size(960, 60), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupMode);
             var tableMode = new TableLayoutPanel { Location = new Point(10, 22), Size = new Size(940, 34), ColumnCount = 2, RowCount = 1, BackColor = Color.White, Margin = new Padding(0), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             tableMode.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
             var flowMode = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.White, Margin = new Padding(0) };
-            radioMode1 = MakeModeRadio("1. Скачать видео целиком", true);
-            radioMode2 = MakeModeRadio("2. Скачать и нарезать на части", false);
-            radioMode3 = MakeModeRadio("3. Скачать только звук (MP3)", false);
-            radioMode4 = MakeModeRadio("4. Скачать фрагмент по таймкоду", false);
+            radioMode1 = MakeModeRadio(Loc.S("1. Скачать видео целиком", "1. Download full video"), true);
+            radioMode2 = MakeModeRadio(Loc.S("2. Скачать и нарезать на части", "2. Download and split into parts"), false);
+            radioMode3 = MakeModeRadio(Loc.S("3. Скачать только звук (MP3)", "3. Download audio only (MP3)"), false);
+            radioMode4 = MakeModeRadio(Loc.S("4. Скачать фрагмент по таймкоду", "4. Download a fragment by timecode"), false);
             flowMode.Controls.Add(radioMode1);
             flowMode.Controls.Add(radioMode2);
             flowMode.Controls.Add(radioMode3);
@@ -182,7 +182,7 @@ namespace PirateParrot.App
             tableMode.Controls.Add(btnSettings, 1, 0);
             groupMode.Controls.Add(tableMode);
 
-            groupIO = new RoundCard { Text = "Источник и папка сохранения", Location = new Point(12, 82), Size = new Size(960, 100), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            groupIO = new RoundCard { Text = Loc.S("Источник и папка сохранения", "Source and save folder"), Location = new Point(12, 82), Size = new Size(960, 100), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupIO);
 
             // Единая сетка: подпись | поле | кнопка. Оба поля начинаются от одной вертикальной линии.
@@ -194,14 +194,14 @@ namespace PirateParrot.App
             gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
             groupIO.Controls.Add(gridIO);
 
-            lblUrl = new Label { Text = "Ссылка:", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
-            lblFolder = new Label { Text = "Сохранять в:", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
+            lblUrl = new Label { Text = Loc.S("Ссылка:", "URL:"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
+            lblFolder = new Label { Text = Loc.S("Сохранять в:", "Save to:"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
             gridIO.Controls.Add(lblUrl, 0, 0);
             gridIO.Controls.Add(lblFolder, 0, 1);
 
             urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 8, 4), Radius = 4 };
             urlBox = urlField.Box;
-            btnPaste = new RoundButton { Text = "📋 Вставить", Size = new Size(74, 21), Radius = 5, Font = new Font("Segoe UI", 8.5f), TabStop = false };
+            btnPaste = new RoundButton { Text = Loc.S("📋 Вставить", "📋 Paste"), Size = new Size(74, 21), Radius = 5, Font = new Font("Segoe UI", 8.5f), TabStop = false };
             btnClearUrl = new RoundButton { Text = "✕", Size = new Size(24, 21), Radius = 5, Font = new Font("Segoe UI", 9f), TabStop = false, Visible = false };
             urlField.AddInnerButton(btnPaste);
             urlField.AddInnerButton(btnClearUrl);
@@ -211,82 +211,82 @@ namespace PirateParrot.App
             folderBox = folderField.Box;
             gridIO.Controls.Add(folderField, 1, 1);
 
-            btnOpenFolder = new RoundButton { Text = "📂 Открыть", Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 4), Font = new Font("Segoe UI", 8.5f) };
-            btnBrowse = new RoundButton { Text = "Обзор...", Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 2) };
+            btnOpenFolder = new RoundButton { Text = Loc.S("📂 Открыть", "📂 Open"), Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 4), Font = new Font("Segoe UI", 8.5f) };
+            btnBrowse = new RoundButton { Text = Loc.S("Обзор...", "Browse..."), Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 2) };
             gridIO.Controls.Add(btnOpenFolder, 2, 0);
             gridIO.Controls.Add(btnBrowse, 2, 1);
 
             tips = new ToolTip();
-            tips.SetToolTip(btnPaste, "Вставить ссылку из буфера обмена");
-            tips.SetToolTip(btnClearUrl, "Очистить поле");
-            tips.SetToolTip(btnOpenFolder, "Открыть папку с последним скачанным файлом");
+            tips.SetToolTip(btnPaste, Loc.S("Вставить ссылку из буфера обмена", "Paste the link from the clipboard"));
+            tips.SetToolTip(btnClearUrl, Loc.S("Очистить поле", "Clear the field"));
+            tips.SetToolTip(btnOpenFolder, Loc.S("Открыть папку с последним скачанным файлом", "Open the folder with the last downloaded file"));
 
-            groupParams = new RoundCard { Text = "Параметры режима", Location = new Point(12, 192), Size = new Size(960, 140), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            groupParams = new RoundCard { Text = Loc.S("Параметры режима", "Mode parameters"), Location = new Point(12, 192), Size = new Size(960, 140), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupParams);
 
             panelMode1 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode1);
-            lblSeg = new Label { Text = "Длина куска:", Location = new Point(15, 30), Size = new Size(100, 20) };
+            lblSeg = new Label { Text = Loc.S("Длина куска:", "Part length:"), Location = new Point(15, 30), Size = new Size(100, 20) };
             panelMode1.Controls.Add(lblSeg);
             segTime = NewTimeInput(120, 27);
             segTime.H.Text = "20";
             panelMode1.Controls.Add(segTime.Panel);
-            lblSegHint = new Label { Text = "Введи часы, минуты и секунды. По умолчанию 00:20:00 (20 минут).", Location = new Point(15, 60), Size = new Size(900, 40) };
+            lblSegHint = new Label { Text = Loc.S("Введи часы, минуты и секунды. По умолчанию 00:20:00 (20 минут).", "Enter hours, minutes and seconds. Default is 00:20:00 (20 minutes)."), Location = new Point(15, 60), Size = new Size(900, 40) };
             panelMode1.Controls.Add(lblSegHint);
 
             panelMode2 = new Panel { Dock = DockStyle.Fill, Visible = true };
             groupParams.Controls.Add(panelMode2);
-            lblMode2Hint = new Label { Text = "Скачивание видео целиком без дополнительных параметров.", Location = new Point(15, 30), Size = new Size(900, 40) };
+            lblMode2Hint = new Label { Text = Loc.S("Скачивание видео целиком без дополнительных параметров.", "The full video is downloaded with no extra parameters."), Location = new Point(15, 30), Size = new Size(900, 40) };
             panelMode2.Controls.Add(lblMode2Hint);
 
             panelMode3 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode3);
-            chkAudioCut = new CheckBox { Text = "Вырезать только фрагмент (по таймкоду)", Location = new Point(15, 4), Size = new Size(280, 22) };
+            chkAudioCut = new CheckBox { Text = Loc.S("Вырезать только фрагмент (по таймкоду)", "Cut only a fragment (by timecode)"), Location = new Point(15, 4), Size = new Size(280, 22) };
             panelMode3.Controls.Add(chkAudioCut);
-            lblMode3Hint = new Label { Text = "Режим 3: скачивание только звука и конвертация в MP3.", Location = new Point(15, 34), Size = new Size(900, 40) };
+            lblMode3Hint = new Label { Text = Loc.S("Режим 3: скачивание только звука и конвертация в MP3.", "Mode 3: audio only, converted to MP3."), Location = new Point(15, 34), Size = new Size(900, 40) };
             panelMode3.Controls.Add(lblMode3Hint);
             panelAudioCut = new Panel { Location = new Point(15, 30), Size = new Size(930, 82), Visible = false };
             panelMode3.Controls.Add(panelAudioCut);
-            lblAudioStart = new Label { Text = "Начало:", Location = new Point(0, 3), Size = new Size(85, 20) };
+            lblAudioStart = new Label { Text = Loc.S("Начало:", "Start:"), Location = new Point(0, 3), Size = new Size(85, 20) };
             panelAudioCut.Controls.Add(lblAudioStart);
             audioStartTime = NewTimeInput(85, 0);
             panelAudioCut.Controls.Add(audioStartTime.Panel);
-            lblAudioDur = new Label { Text = "Длительность:", Location = new Point(235, 3), Size = new Size(85, 20) };
+            lblAudioDur = new Label { Text = Loc.S("Длительность:", "Duration:"), Location = new Point(235, 3), Size = new Size(85, 20) };
             panelAudioCut.Controls.Add(lblAudioDur);
             audioDurTime = NewTimeInput(320, 0);
             panelAudioCut.Controls.Add(audioDurTime.Panel);
-            lblAudioTotalDur = new Label { Text = "Длительность видео:", Location = new Point(475, 3), Size = new Size(125, 20) };
+            lblAudioTotalDur = new Label { Text = Loc.S("Длительность видео:", "Video duration:"), Location = new Point(475, 3), Size = new Size(125, 20) };
             panelAudioCut.Controls.Add(lblAudioTotalDur);
             audioDurationLabel = new Label { Text = "--:--:--", Location = new Point(605, 3), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
             panelAudioCut.Controls.Add(audioDurationLabel);
-            btnAudioGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(735, 0), Size = new Size(170, 25) };
+            btnAudioGetDur = new RoundButton { Text = Loc.S("Узнать длительность", "Get duration"), Location = new Point(735, 0), Size = new Size(170, 25) };
             panelAudioCut.Controls.Add(btnAudioGetDur);
-            lblAudioEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(85, 28), Size = new Size(155, 20) };
+            lblAudioEndTimeTitle = new Label { Text = Loc.S("Конец фрагмента:", "Fragment end:"), Location = new Point(85, 28), Size = new Size(155, 20) };
             panelAudioCut.Controls.Add(lblAudioEndTimeTitle);
-            audioEndTimeLabel = new Label { Text = "До конца видео", Location = new Point(245, 28), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            audioEndTimeLabel = new Label { Text = Loc.S("До конца видео", "To end of video"), Location = new Point(245, 28), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelAudioCut.Controls.Add(audioEndTimeLabel);
             lblAudioCutHint = new Label { Text = "", Location = new Point(0, 50), Size = new Size(930, 32) };
             panelAudioCut.Controls.Add(lblAudioCutHint);
 
             panelMode4 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode4);
-            lblStart = new Label { Text = "Начало:", Location = new Point(15, 9), Size = new Size(85, 20) };
+            lblStart = new Label { Text = Loc.S("Начало:", "Start:"), Location = new Point(15, 9), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblStart);
             startTime = NewTimeInput(100, 6);
             panelMode4.Controls.Add(startTime.Panel);
-            lblDur = new Label { Text = "Длительность:", Location = new Point(250, 9), Size = new Size(85, 20) };
+            lblDur = new Label { Text = Loc.S("Длительность:", "Duration:"), Location = new Point(250, 9), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblDur);
             durTime = NewTimeInput(335, 6);
             panelMode4.Controls.Add(durTime.Panel);
-            lblTotalDur = new Label { Text = "Длительность видео:", Location = new Point(490, 9), Size = new Size(125, 20) };
+            lblTotalDur = new Label { Text = Loc.S("Длительность видео:", "Video duration:"), Location = new Point(490, 9), Size = new Size(125, 20) };
             panelMode4.Controls.Add(lblTotalDur);
             durationLabel = new Label { Text = "--:--:--", Location = new Point(620, 9), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
             panelMode4.Controls.Add(durationLabel);
-            btnGetDur = new RoundButton { Text = "Узнать длительность", Location = new Point(750, 5), Size = new Size(170, 27) };
+            btnGetDur = new RoundButton { Text = Loc.S("Узнать длительность", "Get duration"), Location = new Point(750, 5), Size = new Size(170, 27) };
             panelMode4.Controls.Add(btnGetDur);
-            lblEndTimeTitle = new Label { Text = "Конец фрагмента:", Location = new Point(100, 36), Size = new Size(155, 20) };
+            lblEndTimeTitle = new Label { Text = Loc.S("Конец фрагмента:", "Fragment end:"), Location = new Point(100, 36), Size = new Size(155, 20) };
             panelMode4.Controls.Add(lblEndTimeTitle);
-            endTimeLabel = new Label { Text = "До конца видео", Location = new Point(260, 36), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            endTimeLabel = new Label { Text = Loc.S("До конца видео", "To end of video"), Location = new Point(260, 36), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelMode4.Controls.Add(endTimeLabel);
             lblMode4Hint = new Label { Text = "", Location = new Point(15, 62), Size = new Size(930, 44) };
             panelMode4.Controls.Add(lblMode4Hint);
@@ -294,17 +294,17 @@ namespace PirateParrot.App
             progressBar = new RoundProgress { Location = new Point(12, 342), Size = new Size(960, 22), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Minimum = 0, Maximum = 100 };
             Controls.Add(progressBar);
 
-            statusLabel = new Label { Text = "Готов к работе.", Location = new Point(12, 370), Size = new Size(960, 20), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.DimGray };
+            statusLabel = new Label { Text = Loc.S("Готов к работе.", "Ready."), Location = new Point(12, 370), Size = new Size(960, 20), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.DimGray };
             Controls.Add(statusLabel);
 
             logBox = new RichTextBox { Location = new Point(12, 404), Size = new Size(960, 204), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Consolas", 9f), ReadOnly = true, BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
             Controls.Add(logBox);
 
-            btnStart = new RoundButton { Text = "Старт", Location = new Point(12, 625), Size = new Size(200, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 10f, FontStyle.Bold) };
-            btnCancel = new RoundButton { Text = "Отмена", Location = new Point(230, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Enabled = false };
+            btnStart = new RoundButton { Text = Loc.S("Старт", "Start"), Location = new Point(12, 625), Size = new Size(200, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 10f, FontStyle.Bold) };
+            btnCancel = new RoundButton { Text = Loc.S("Отмена", "Cancel"), Location = new Point(230, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Enabled = false };
             btnHelp = new RoundButton { Text = "?", Location = new Point(395, 625), Size = new Size(50, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 12f, FontStyle.Bold) };
-            btnDonate = new RoundButton { Text = "☕ Поддержать", Location = new Point(452, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
-            btnExit = new RoundButton { Text = "Выход", Location = new Point(822, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            btnDonate = new RoundButton { Text = Loc.S("☕ Поддержать", "☕ Support"), Location = new Point(452, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+            btnExit = new RoundButton { Text = Loc.S("Выход", "Exit"), Location = new Point(822, 625), Size = new Size(150, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
             Controls.AddRange(new Control[] { btnStart, btnCancel, btnHelp, btnDonate, btnExit });
 
             radioMode1.CheckedChanged += delegate { UpdateModePanels(); };
@@ -332,7 +332,7 @@ namespace PirateParrot.App
             {
                 if (operationInProgress && !cancelRequested)
                 {
-                    if (MessageBox.Show(this, "Идёт операция. Прервать и выйти?", "Выход", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                    if (MessageBox.Show(this, Loc.S("Идёт операция. Прервать и выйти?", "An operation is in progress. Abort and exit?"), Loc.S("Выход", "Exit"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
                     cancelRequested = true;
                     System.Threading.Thread.Sleep(500);
                 }
@@ -341,11 +341,52 @@ namespace PirateParrot.App
             btnPaste.Click += delegate { try { if (Clipboard.ContainsText()) urlBox.Text = Clipboard.GetText().Trim(); } catch { } };
             btnClearUrl.Click += delegate { urlBox.Text = ""; urlBox.Focus(); };
             btnOpenFolder.Click += delegate { OpenLastFolder(); };
-            btnBrowse.Click += delegate { using (var dlg = new FolderBrowserDialog()) { dlg.Description = "Куда сохранять готовые файлы?"; dlg.ShowNewFolderButton = true; if (dlg.ShowDialog(this) == DialogResult.OK) { folderBox.Text = dlg.SelectedPath; Settings.SaveSavePath(dlg.SelectedPath); } } };
+            btnBrowse.Click += delegate { using (var dlg = new FolderBrowserDialog()) { dlg.Description = Loc.S("Куда сохранять готовые файлы?", "Where to save the finished files?"); dlg.ShowNewFolderButton = true; if (dlg.ShowDialog(this) == DialogResult.OK) { folderBox.Text = dlg.SelectedPath; Settings.SaveSavePath(dlg.SelectedPath); } } };
 
             btnHelp.Click += delegate
             {
-                string help = @"СПРАВКА ПО 4 РЕЖИМАМ РАБОТЫ
+                string help = Loc.English ? @"HELP: THE 4 MODES
+
+MODE 1 — Download the full video
+One ready MP4 in the best quality, no parameters needed.
+The [date-time] suffix is added to the file name automatically.
+
+MODE 2 — Download and split into parts
+Downloads the whole video and splits it into equal parts of the set length.
+The part length is entered as HH:MM:SS, default 00:20:00.
+Example: 00:05:00 → 5-minute parts; afterwards it offers to delete the source file.
+
+MODE 3 — Download audio only (MP3)
+Downloads only the audio and converts it to MP3.
+The option «Cut only a fragment (by timecode)» cuts out just the needed piece of audio.
+
+MODE 4 — Download a fragment by timecode
+Downloads only the video segment (MP4) selected by timecodes.
+
+TIMECODES (modes 3 and 4)
+The input format is selected in settings (the ⚙ button next to the mode selector):
+• «Start + Duration» — you set the start and the fragment length; the end time is calculated automatically.
+• «From and To» — you set the start and the end; the fragment duration is calculated automatically.
+00:00:00 in «End (To)» or «Duration» = until the end of the video.
+The «Get duration» button shows the video length to make picking timecodes easier.
+The hint under the timers is the same for both modes: mode 4 cuts video (MP4), mode 3 cuts audio (MP3).
+
+SETTINGS (the ⚙ button next to the mode selector)
+• Light or dark theme.
+• Timecode input format: «Start + Duration» or «From and To».
+• Interface language: Russian or English.
+
+SAVE FOLDER
+At the start, choose a folder for saving (the «Browse...» button). If no folder is chosen, the app reminds you with big text in the log window.
+
+GENERAL
+1. Paste the link (the «Paste» button).
+2. Choose the folder («Browse...»).
+3. Choose the mode and parameters.
+4. Press «Start».
+On interruptions the app tries YouTube clients one by one automatically.
+
+Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБОТЫ
 
 РЕЖИМ 1 — Скачать видео целиком
 Один готовый MP4 в лучшем качестве, без параметров.
@@ -386,7 +427,7 @@ namespace PirateParrot.App
 При обрывах программа сама перебирает клиенты YouTube.
 
 Телеграм: @Ruslan_6ATIOIIIKA";
-                using (var h = new HelpForm("Справка по режимам", help)) h.ShowDialog(this);
+                using (var h = new HelpForm(Loc.S("Справка по режимам", "Help on the modes"), help)) h.ShowDialog(this);
             };
             btnDonate.Click += delegate { using (var d = new DonateForm()) d.ShowDialog(this); };
         }
@@ -450,7 +491,7 @@ namespace PirateParrot.App
             int v = TimeValue(second);
             if (v <= 0)
             {
-                valueLabel.Text = "До конца видео";
+                valueLabel.Text = Loc.S("До конца видео", "To end of video");
                 valueLabel.ForeColor = Color.DimGray;
             }
             else if (timeMode == 2)
@@ -469,12 +510,12 @@ namespace PirateParrot.App
         private void ApplyTimeModeLabels()
         {
             bool fromTo = timeMode == 2;
-            lblStart.Text = fromTo ? "Начало (От):" : "Начало:";
-            lblDur.Text = fromTo ? "Конец (До):" : "Длительность:";
-            lblEndTimeTitle.Text = fromTo ? "Длительность фрагмента:" : "Конец фрагмента:";
-            lblAudioStart.Text = fromTo ? "Начало (От):" : "Начало:";
-            lblAudioDur.Text = fromTo ? "Конец (До):" : "Длительность:";
-            lblAudioEndTimeTitle.Text = fromTo ? "Длительность фрагмента:" : "Конец фрагмента:";
+            lblStart.Text = fromTo ? Loc.S("Начало (От):", "Start (From):") : Loc.S("Начало:", "Start:");
+            lblDur.Text = fromTo ? Loc.S("Конец (До):", "End (To):") : Loc.S("Длительность:", "Duration:");
+            lblEndTimeTitle.Text = fromTo ? Loc.S("Длительность фрагмента:", "Fragment duration:") : Loc.S("Конец фрагмента:", "Fragment end:");
+            lblAudioStart.Text = fromTo ? Loc.S("Начало (От):", "Start (From):") : Loc.S("Начало:", "Start:");
+            lblAudioDur.Text = fromTo ? Loc.S("Конец (До):", "End (To):") : Loc.S("Длительность:", "Duration:");
+            lblAudioEndTimeTitle.Text = fromTo ? Loc.S("Длительность фрагмента:", "Fragment duration:") : Loc.S("Конец фрагмента:", "Fragment end:");
             UpdateTimerHints();
             UpdateEndTimeLabel(startTime, durTime, endTimeLabel);
             UpdateEndTimeLabel(audioStartTime, audioDurTime, audioEndTimeLabel);
@@ -484,8 +525,8 @@ namespace PirateParrot.App
         {
             bool fromTo = timeMode == 2;
             string text = fromTo
-                ? "«Начало (От)» — с какой секунды начинается фрагмент, «Конец (До)» — по какую секунду. Пример: От 00:10:00, До 00:12:00 → длительность фрагмента 00:02:00. Если Конец 00:00:00 — до конца видео."
-                : "«Начало» — с какой секунды начинается фрагмент, «Длительность» — сколько секунд от этого момента отрезать. Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок 00:10:00–00:12:00. Если Длительность 00:00:00 — до конца видео.";
+                ? Loc.S("«Начало (От)» — с какой секунды начинается фрагмент, «Конец (До)» — по какую секунду. Пример: От 00:10:00, До 00:12:00 → длительность фрагмента 00:02:00. Если Конец 00:00:00 — до конца видео.", "«Start (From)» — the second the fragment starts at; «End (To)» — the second it ends at. Example: From 00:10:00, To 00:12:00 → fragment duration 00:02:00. If End is 00:00:00 — until the end of the video.")
+                : Loc.S("«Начало» — с какой секунды начинается фрагмент, «Длительность» — сколько секунд от этого момента отрезать. Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок 00:10:00–00:12:00. Если Длительность 00:00:00 — до конца видео.", "«Start» — the second the fragment starts at; «Duration» — how many seconds to cut from that point. Example: Start 00:10:00, Duration 00:02:00 → fragment 00:10:00–00:12:00. If Duration is 00:00:00 — until the end of the video.");
             if (lblMode4Hint != null) lblMode4Hint.Text = text;
             if (lblAudioCutHint != null) lblAudioCutHint.Text = text;
         }
@@ -505,7 +546,7 @@ namespace PirateParrot.App
                 {
                     if (v <= sStart)
                     {
-                        MessageBox.Show(this, "Время окончания должно быть больше времени начала", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, Loc.S("Время окончания должно быть больше времени начала", "The end time must be later than the start time"), Loc.S("Ошибка", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return false;
                     }
                     sEnd = v;
@@ -528,7 +569,7 @@ namespace PirateParrot.App
         private void OpenSettings()
         {
             bool originalDark = dark;
-            using (var sf = new SettingsForm(timeMode, dark, Settings.LoadCheckUpdates(), Settings.LoadProgramAutoupdate(), delegate (bool d) { ApplyTheme(d); }))
+            using (var sf = new SettingsForm(timeMode, dark, Settings.LoadCheckUpdates(), Settings.LoadProgramAutoupdate(), Loc.English, delegate (bool d) { ApplyTheme(d); }))
             {
                 if (sf.ShowDialog(this) == DialogResult.OK)
                 {
@@ -539,6 +580,15 @@ namespace PirateParrot.App
                     Settings.SaveProgramAutoupdate(sf.ResultAutoUpdate);
                     ApplyTheme(sf.ResultDark);
                     ApplyTimeModeLabels();
+                    if (sf.ResultEnglish != Loc.English)
+                    {
+                        Settings.SaveLanguage(sf.ResultEnglish);
+                        Loc.English = sf.ResultEnglish;
+                        MessageBox.Show(this, Loc.S("Язык изменён. Программа перезапустится.", "Language changed. The app will restart."), Loc.S("Язык", "Language"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        try { System.Diagnostics.Process.Start(Application.ExecutablePath); } catch { }
+                        Close();
+                        return;
+                    }
                 }
                 else
                 {
@@ -549,15 +599,15 @@ namespace PirateParrot.App
 
         private void LogFolderSelected(string dir)
         {
-            WriteLogBig("ПАПКА СОХРАНЕНИЯ ВЫБРАНА: " + dir, "Green");
-            WriteLogBig("ВСЁ ГОТОВО — МОЖНО НАЧИНАТЬ РАБОТУ", "Green");
+            WriteLogBig(Loc.S("ПАПКА СОХРАНЕНИЯ ВЫБРАНА: ", "SAVE FOLDER SELECTED: ") + dir, "Green");
+            WriteLogBig(Loc.S("ВСЁ ГОТОВО — МОЖНО НАЧИНАТЬ РАБОТУ", "ALL SET — READY TO GO"), "Green");
         }
 
         private void ShowFolderWarning()
         {
             folderWarnStart = logBox.TextLength;
-            WriteLogBig("!!! ПАПКА СОХРАНЕНИЯ МУЛЬТИМЕДИА НЕ ВЫБРАНА !!!", "OrangeRed");
-            WriteLogBig("НАЖМИ «ОБЗОР...» И ВЫБЕРИ ИЛИ СОЗДАЙ ПАПКУ ДЛЯ СОХРАНЕНИЯ ФАЙЛОВ.", "OrangeRed");
+            WriteLogBig(Loc.S("!!! ПАПКА СОХРАНЕНИЯ МУЛЬТИМЕДИА НЕ ВЫБРАНА !!!", "!!! MEDIA SAVE FOLDER IS NOT SELECTED !!!"), "OrangeRed");
+            WriteLogBig(Loc.S("НАЖМИ «ОБЗОР...» И ВЫБЕРИ ИЛИ СОЗДАЙ ПАПКУ ДЛЯ СОХРАНЕНИЯ ФАЙЛОВ.", "PRESS «BROWSE...» AND CHOOSE OR CREATE A FOLDER TO SAVE FILES."), "OrangeRed");
             folderWarnLen = logBox.TextLength - folderWarnStart;
         }
 
@@ -608,9 +658,9 @@ namespace PirateParrot.App
                     System.Diagnostics.Process.Start("explorer.exe", "\"" + dir + "\"");
                     return;
                 }
-                MessageBox.Show(this, "Папка сохранения не выбрана или не существует.", "Открыть папку", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, Loc.S("Папка сохранения не выбрана или не существует.", "The save folder is not selected or does not exist."), Loc.S("Открыть папку", "Open folder"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (Exception ex) { WriteLog("Не удалось открыть папку: " + ex.Message, "Red"); }
+            catch (Exception ex) { WriteLog(Loc.S("Не удалось открыть папку: ", "Failed to open the folder: ") + ex.Message, "Red"); }
         }
 
         private string NewestFile(string pattern)
@@ -718,29 +768,29 @@ namespace PirateParrot.App
         {
             if (string.IsNullOrWhiteSpace(urlBox.Text))
             {
-                MessageBox.Show(this, "Сначала вставь ссылку.", "Нет ссылки", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, Loc.S("Сначала вставь ссылку.", "Paste a link first."), Loc.S("Нет ссылки", "No link"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            btn.Enabled = false; btn.Text = "Загрузка...";
+            btn.Enabled = false; btn.Text = Loc.S("Загрузка...", "Loading...");
             Application.DoEvents();
-            SetStatus("Получаю длительность видео...");
+            SetStatus(Loc.S("Получаю длительность видео...", "Getting the video duration..."));
             double d = ytdlp.GetDuration(urlBox.Text.Trim());
             if (d > 0)
             {
                 videoDuration = d;
                 durationLabel.Text = FormatTime((int)d); durationLabel.ForeColor = Color.Green;
                 audioDurationLabel.Text = FormatTime((int)d); audioDurationLabel.ForeColor = Color.Green;
-                WriteLog("Длительность видео: " + FormatTime((int)d), "Green");
-                SetStatus("Длительность получена.");
+                WriteLog(Loc.S("Длительность видео: ", "Video duration: ") + FormatTime((int)d), "Green");
+                SetStatus(Loc.S("Длительность получена.", "Duration received."));
             }
             else
             {
-                durationLabel.Text = "не удалось"; durationLabel.ForeColor = Color.Red;
-                audioDurationLabel.Text = "не удалось"; audioDurationLabel.ForeColor = Color.Red;
-                WriteLog("Не удалось получить длительность видео.", "DarkGreen");
-                SetStatus("Не удалось получить длительность.");
+                durationLabel.Text = Loc.S("не удалось", "failed"); durationLabel.ForeColor = Color.Red;
+                audioDurationLabel.Text = Loc.S("не удалось", "failed"); audioDurationLabel.ForeColor = Color.Red;
+                WriteLog(Loc.S("Не удалось получить длительность видео.", "Failed to get the video duration."), "DarkGreen");
+                SetStatus(Loc.S("Не удалось получить длительность.", "Failed to get the duration."));
             }
-            btn.Text = "Узнать длительность"; btn.Enabled = true;
+            btn.Text = Loc.S("Узнать длительность", "Get duration"); btn.Enabled = true;
         }
 
         // ---------- Старт ----------
@@ -750,16 +800,16 @@ namespace PirateParrot.App
             try
             {
                 if (operationInProgress) return;
-                if (string.IsNullOrWhiteSpace(urlBox.Text)) { MessageBox.Show(this, "Введи ссылку на видео.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-                if (string.IsNullOrWhiteSpace(folderBox.Text)) { MessageBox.Show(this, "Выбери папку для сохранения.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                if (string.IsNullOrWhiteSpace(urlBox.Text)) { MessageBox.Show(this, Loc.S("Введи ссылку на видео.", "Enter a video link."), Loc.S("Ошибка", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                if (string.IsNullOrWhiteSpace(folderBox.Text)) { MessageBox.Show(this, Loc.S("Выбери папку для сохранения.", "Choose a save folder."), Loc.S("Ошибка", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
                 if (!Directory.Exists(folderBox.Text))
                 {
                     try { Directory.CreateDirectory(folderBox.Text); }
-                    catch (Exception ex) { MessageBox.Show(this, "Не удалось создать папку:\n" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+                    catch (Exception ex) { MessageBox.Show(this, Loc.S("Не удалось создать папку:\n", "Failed to create the folder:\n") + ex.Message, Loc.S("Ошибка", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
                 }
                 if (!File.Exists(AppPaths.YtDlp))
                 {
-                    MessageBox.Show(this, "yt-dlp.exe не найден рядом с программой.\n\nПереустанови программу установщиком (в нём уже есть все компоненты).", "Нет yt-dlp", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(this, Loc.S("yt-dlp.exe не найден рядом с программой.\n\nПереустанови программу установщиком (в нём уже есть все компоненты).", "yt-dlp.exe was not found next to the app.\n\nReinstall the app using the installer (it already includes all components)."), Loc.S("Нет yt-dlp", "No yt-dlp"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
                 if (timeMode == 2 && (radioMode4.Checked || (radioMode3.Checked && chkAudioCut.Checked)))
@@ -770,11 +820,11 @@ namespace PirateParrot.App
                     int en = TimeValue(eb);
                     if (en > 0 && en <= st)
                     {
-                        MessageBox.Show(this, "Время окончания должно быть больше времени начала", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, Loc.S("Время окончания должно быть больше времени начала", "The end time must be later than the start time"), Loc.S("Ошибка", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
                 }
-                var r = MessageBox.Show(this, "Начинаем скачивание в:\n" + folderBox.Text, "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                var r = MessageBox.Show(this, Loc.S("Начинаем скачивание в:\n", "Starting the download to:\n") + folderBox.Text, Loc.S("Подтверждение", "Confirmation"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (r != DialogResult.Yes) return;
 
                 operationInProgress = true; cancelRequested = false;
@@ -794,8 +844,8 @@ namespace PirateParrot.App
                 }
                 catch (Exception ex)
                 {
-                    WriteLog("ОШИБКА: " + ex.Message, "Red");
-                    SetStatus("Ошибка.");
+                    WriteLog(Loc.S("ОШИБКА: ", "ERROR: ") + ex.Message, "Red");
+                    SetStatus(Loc.S("Ошибка.", "Error."));
                 }
                 finally
                 {
@@ -807,7 +857,7 @@ namespace PirateParrot.App
             }
             catch (Exception ex)
             {
-                WriteLog("КРИТИЧЕСКАЯ ОШИБКА КНОПКИ СТАРТ: " + ex.Message, "Red");
+                WriteLog(Loc.S("КРИТИЧЕСКАЯ ОШИБКА КНОПКИ СТАРТ: ", "CRITICAL START-BUTTON ERROR: ") + ex.Message, "Red");
             }
         }
 
@@ -815,39 +865,39 @@ namespace PirateParrot.App
 
         private void DoModeWhole()
         {
-            WriteLog("\n[РЕЖИМ 1] Скачивание видео целиком...", "Purple");
-            SetStatus("Скачивание видео...");
+            WriteLog(Loc.S("\n[РЕЖИМ 1] Скачивание видео целиком...", "\n[MODE 1] Downloading the full video..."), "Purple");
+            SetStatus(Loc.S("Скачивание видео...", "Downloading video..."));
             var extra = new[] { "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]", "--merge-output-format", "mp4" };
             if (!ytdlp.Download(urlBox.Text, saveDir, "%(title)s [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "].mp4", extra, "*.mp4"))
             {
-                WriteLog("Скачивание не удалось.", "Red");
+                WriteLog(Loc.S("Скачивание не удалось.", "Download failed."), "Red");
                 return;
             }
             lastOutputFile = NewestFile("*.mp4");
             UpdateProgress(100);
-            WriteLog("\nУСПЕХ! Видео скачано в: " + folderBox.Text, "Green");
-            SetStatus("Готово.");
+            WriteLog(Loc.S("\nУСПЕХ! Видео скачано в: ", "\nSUCCESS! Video saved to: ") + folderBox.Text, "Green");
+            SetStatus(Loc.S("Готово.", "Done."));
         }
 
         private void DoModeSplit()
         {
             int segSec = TimeValue(segTime);
-            if (segSec <= 0) { MessageBox.Show(this, "Длина куска не может быть нулевой.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+            if (segSec <= 0) { MessageBox.Show(this, Loc.S("Длина куска не может быть нулевой.", "Part length cannot be zero."), Loc.S("Ошибка", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
 
-            WriteLog("\n[РЕЖИМ 2] Длина куска: " + FormatTime(segSec), "Purple");
-            SetStatus("Скачивание видео...");
+            WriteLog(Loc.S("\n[РЕЖИМ 2] Длина куска: ", "\n[MODE 2] Part length: ") + FormatTime(segSec), "Purple");
+            SetStatus(Loc.S("Скачивание видео...", "Downloading video..."));
             var videoPath = Path.Combine(saveDir, "video.mp4");
             if (!File.Exists(videoPath))
             {
                 var extra = new[] { "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]", "--merge-output-format", "mp4" };
-                if (!ytdlp.Download(urlBox.Text, saveDir, "video.mp4", extra, "video.mp4")) { WriteLog("Скачивание не удалось.", "Red"); return; }
+                if (!ytdlp.Download(urlBox.Text, saveDir, "video.mp4", extra, "video.mp4")) { WriteLog(Loc.S("Скачивание не удалось.", "Download failed."), "Red"); return; }
             }
-            else WriteLog("video.mp4 уже есть, пропускаю скачивание.", "DarkGray");
+            else WriteLog(Loc.S("video.mp4 уже есть, пропускаю скачивание.", "video.mp4 already exists, skipping the download."), "DarkGray");
 
             if (cancelRequested) return;
 
-            SetStatus("Нарезка видео на части...");
-            WriteLog("\n[РЕЖИМ 2] Нарезка на части...", "Purple");
+            SetStatus(Loc.S("Нарезка видео на части...", "Splitting the video into parts..."));
+            WriteLog(Loc.S("\n[РЕЖИМ 2] Нарезка на части...", "\n[MODE 2] Splitting into parts..."), "Purple");
             progressBar.Style = "Marquee"; progressBar.MarqueeAnimationSpeed = 30;
 
             var ffArgs = new[] { "-i", "video.mp4", "-c", "copy", "-f", "segment", "-segment_time", segSec.ToString(), "-reset_timestamps", "1", "-start_number", "1", "video [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "] %d.mp4" };
@@ -855,19 +905,19 @@ namespace PirateParrot.App
 
             progressBar.Style = "Blocks"; UpdateProgress(100);
 
-            if (MessageBox.Show(this, "Удалить исходный video.mp4 для экономии места?", "Готово", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show(this, Loc.S("Удалить исходный video.mp4 для экономии места?", "Delete the source video.mp4 to save disk space?"), Loc.S("Готово", "Done"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try { File.Delete(videoPath); } catch { }
             }
             lastOutputFile = NewestFile("*.mp4");
-            WriteLog("\nУСПЕХ! Части (video [дата] 1.mp4, 2.mp4...) в: " + folderBox.Text, "Green");
-            SetStatus("Готово.");
+            WriteLog(Loc.S("\nУСПЕХ! Части (video [дата] 1.mp4, 2.mp4...) в: ", "\nSUCCESS! Parts (video [date] 1.mp4, 2.mp4...) in: ") + folderBox.Text, "Green");
+            SetStatus(Loc.S("Готово.", "Done."));
         }
 
         private void DoModeAudio()
         {
-            WriteLog("\n[РЕЖИМ 3] Скачивание звука...", "Purple");
-            SetStatus("Скачивание звука...");
+            WriteLog(Loc.S("\n[РЕЖИМ 3] Скачивание звука...", "\n[MODE 3] Downloading audio..."), "Purple");
+            SetStatus(Loc.S("Скачивание звука...", "Downloading audio..."));
 
             if (chkAudioCut.Checked)
             {
@@ -877,34 +927,34 @@ namespace PirateParrot.App
 
                 double totalDuration = videoDuration;
 
-                if (totalDuration <= 0) { WriteLog("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "DarkGreen"); }
+                if (totalDuration <= 0) { WriteLog(Loc.S("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "WARNING: video duration is unknown — bounds check skipped."), "DarkGreen"); }
                 else
                 {
-                    if (sStart >= totalDuration) { MessageBox.Show(this, "Начало (" + startFmt + ") за пределами видео (длительность: " + FormatTime((int)totalDuration) + ").", "Ошибка диапазона", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+                    if (sStart >= totalDuration) { MessageBox.Show(this, Loc.S("Начало (", "Start (") + startFmt + Loc.S(") за пределами видео (длительность: ", ") is outside the video (duration: ") + FormatTime((int)totalDuration) + ").", Loc.S("Ошибка диапазона", "Range error"), MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
                     if (endFmt != "inf" && sEnd > totalDuration)
                     {
-                        var rr = MessageBox.Show(this, "Конец фрагмента (" + endFmt + ") выходит за пределы видео (длительность: " + FormatTime((int)totalDuration) + ").\n\nОбрезать до " + FormatTime((int)totalDuration) + "?", "Выход за пределы", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        var rr = MessageBox.Show(this, Loc.S("Конец фрагмента (", "Fragment end (") + endFmt + Loc.S(") выходит за пределы видео (длительность: ", ") is beyond the end of the video (duration: ") + FormatTime((int)totalDuration) + Loc.S(").\n\nОбрезать до ", ").\n\nTrim to ") + FormatTime((int)totalDuration) + "?", Loc.S("Выход за пределы", "Out of range"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                         if (rr == DialogResult.Yes) { endFmt = FormatTime((int)totalDuration); sEnd = (int)totalDuration; }
                         else return;
                     }
                 }
 
                 if (sEnd > 0) durSec = sEnd - sStart;
-                WriteLog("Вырезаю аудио с " + startFmt + " по " + endFmt, "Purple");
-                SetStatus("Скачивание аудио целиком...");
+                WriteLog(Loc.S("Вырезаю аудио с ", "Cutting audio from ") + startFmt + Loc.S(" по ", " to ") + endFmt, "Purple");
+                SetStatus(Loc.S("Скачивание аудио целиком...", "Downloading the full audio..."));
                 var fullExtra = new[] { "-f", "bestaudio" };
-                if (!ytdlp.Download(urlBox.Text, saveDir, "%(title)s_full.%(ext)s", fullExtra, "*_full.*")) { WriteLog("Скачивание не удалось.", "Red"); return; }
+                if (!ytdlp.Download(urlBox.Text, saveDir, "%(title)s_full.%(ext)s", fullExtra, "*_full.*")) { WriteLog(Loc.S("Скачивание не удалось.", "Download failed."), "Red"); return; }
                 if (cancelRequested) return;
 
                 string fullFile = null;
                 try { fullFile = Directory.GetFiles(saveDir, "*_full.*").FirstOrDefault(f => !f.EndsWith(".part") && !f.EndsWith(".tmp")); } catch { }
-                if (fullFile == null) { WriteLog("Не найден скачанный аудиофайл.", "Red"); return; }
+                if (fullFile == null) { WriteLog(Loc.S("Не найден скачанный аудиофайл.", "Downloaded audio file not found."), "Red"); return; }
 
                 var baseName = Path.GetFileNameWithoutExtension(fullFile);
                 if (baseName.EndsWith("_full")) baseName = baseName.Substring(0, baseName.Length - 5);
                 var fragFile = Path.Combine(saveDir, baseName + "_fragment [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "].mp3");
 
-                SetStatus("Нарезка аудиофрагмента...");
+                SetStatus(Loc.S("Нарезка аудиофрагмента...", "Cutting the audio fragment..."));
                 var cutArgs = new List<string> { "-y", "-ss", startFmt, "-i", fullFile };
                 if (durSec > 0) { cutArgs.Add("-t"); cutArgs.Add(FormatTime(durSec)); }
                 cutArgs.AddRange(new[] { "-vn", "-c:a", "libmp3lame", "-q:a", "2", fragFile });
@@ -912,22 +962,22 @@ namespace PirateParrot.App
 
                 try { File.Delete(fullFile); } catch { }
 
-                if (!File.Exists(fragFile)) { WriteLog("Не удалось вырезать фрагмент.", "Red"); return; }
+                if (!File.Exists(fragFile)) { WriteLog(Loc.S("Не удалось вырезать фрагмент.", "Failed to cut the fragment."), "Red"); return; }
                 lastOutputFile = fragFile;
                 UpdateProgress(100);
-                WriteLog("\nУСПЕХ! MP3 в: " + folderBox.Text, "Green");
-                SetStatus("Готово.");
+                WriteLog(Loc.S("\nУСПЕХ! MP3 в: ", "\nSUCCESS! MP3 saved to: ") + folderBox.Text, "Green");
+                SetStatus(Loc.S("Готово.", "Done."));
                 return;
             }
             else
             {
                 var extra = new[] { "-f", "bestaudio", "-x", "--audio-format", "mp3" };
                 var template = "%(title)s [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "].%(ext)s";
-                if (!ytdlp.Download(urlBox.Text, saveDir, template, extra, "*.mp3")) { WriteLog("Скачивание не удалось.", "Red"); return; }
+                if (!ytdlp.Download(urlBox.Text, saveDir, template, extra, "*.mp3")) { WriteLog(Loc.S("Скачивание не удалось.", "Download failed."), "Red"); return; }
                 lastOutputFile = NewestFile("*.mp3");
                 UpdateProgress(100);
-                WriteLog("\nУСПЕХ! MP3 в: " + folderBox.Text, "Green");
-                SetStatus("Готово.");
+                WriteLog(Loc.S("\nУСПЕХ! MP3 в: ", "\nSUCCESS! MP3 saved to: ") + folderBox.Text, "Green");
+                SetStatus(Loc.S("Готово.", "Done."));
             }
         }
 
@@ -939,23 +989,23 @@ namespace PirateParrot.App
             if (!TryGetInterval(startTime, durTime, out sStart, out sEnd, out durSec, out startFmt, out endFmt)) return;
 
             double totalDuration = videoDuration;
-            if (totalDuration <= 0) { WriteLog("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "DarkGreen"); }
+            if (totalDuration <= 0) { WriteLog(Loc.S("ВНИМАНИЕ: длительность видео неизвестна — проверка границ пропущена.", "WARNING: video duration is unknown — bounds check skipped."), "DarkGreen"); }
             else
             {
-                if (sStart >= totalDuration) { MessageBox.Show(this, "Начало (" + startFmt + ") за пределами видео (длительность: " + FormatTime((int)totalDuration) + ").", "Ошибка диапазона", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+                if (sStart >= totalDuration) { MessageBox.Show(this, Loc.S("Начало (", "Start (") + startFmt + Loc.S(") за пределами видео (длительность: ", ") is outside the video (duration: ") + FormatTime((int)totalDuration) + ").", Loc.S("Ошибка диапазона", "Range error"), MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
                 if (endFmt != "inf" && sEnd > totalDuration)
                 {
-                    var rr = MessageBox.Show(this, "Конец фрагмента (" + endFmt + ") выходит за пределы видео (длительность: " + FormatTime((int)totalDuration) + ").\n\nОбрезать до " + FormatTime((int)totalDuration) + "?", "Выход за пределы", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                    var rr = MessageBox.Show(this, Loc.S("Конец фрагмента (", "Fragment end (") + endFmt + Loc.S(") выходит за пределы видео (длительность: ", ") is beyond the end of the video (duration: ") + FormatTime((int)totalDuration) + Loc.S(").\n\nОбрезать до ", ").\n\nTrim to ") + FormatTime((int)totalDuration) + "?", Loc.S("Выход за пределы", "Out of range"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                     if (rr == DialogResult.Yes) { endFmt = FormatTime((int)totalDuration); sEnd = (int)totalDuration; }
                     else return;
                 }
             }
 
             if (sEnd > 0) durSec = sEnd - sStart;
-            WriteLog("\n[РЕЖИМ 4] Скачивание фрагмента с " + startFmt + " по " + endFmt, "Purple");
-            SetStatus("Скачивание видео целиком...");
+            WriteLog(Loc.S("\n[РЕЖИМ 4] Скачивание фрагмента с ", "\n[MODE 4] Downloading fragment from ") + startFmt + Loc.S(" по ", " to ") + endFmt, "Purple");
+            SetStatus(Loc.S("Скачивание видео целиком...", "Downloading the full video..."));
             var fullExtra = new[] { "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]", "--merge-output-format", "mp4" };
-            if (!ytdlp.Download(urlBox.Text, saveDir, "%(title)s_full.%(ext)s", fullExtra, "*_full.*")) { WriteLog("Скачивание не удалось.", "Red"); return; }
+            if (!ytdlp.Download(urlBox.Text, saveDir, "%(title)s_full.%(ext)s", fullExtra, "*_full.*")) { WriteLog(Loc.S("Скачивание не удалось.", "Download failed."), "Red"); return; }
             if (cancelRequested) return;
 
             string fullFile = null;
@@ -967,13 +1017,13 @@ namespace PirateParrot.App
                     .FirstOrDefault();
             }
             catch { }
-            if (fullFile == null) { WriteLog("Не найден скачанный видеофайл.", "Red"); return; }
+            if (fullFile == null) { WriteLog(Loc.S("Не найден скачанный видеофайл.", "Downloaded video file not found."), "Red"); return; }
 
             var baseName = Path.GetFileNameWithoutExtension(fullFile);
             if (baseName.EndsWith("_full")) baseName = baseName.Substring(0, baseName.Length - 5);
             var fragFile = Path.Combine(saveDir, baseName + "_fragment [" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + "].mp4");
 
-            SetStatus("Нарезка фрагмента...");
+            SetStatus(Loc.S("Нарезка фрагмента...", "Cutting the fragment..."));
             var cutArgs = new List<string> { "-y", "-ss", startFmt, "-i", fullFile };
             if (durSec > 0) { cutArgs.Add("-t"); cutArgs.Add(FormatTime(durSec)); }
             cutArgs.AddRange(new[] { "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", fragFile });
@@ -981,11 +1031,11 @@ namespace PirateParrot.App
 
             try { File.Delete(fullFile); } catch { }
 
-            if (!File.Exists(fragFile)) { WriteLog("Не удалось вырезать фрагмент.", "Red"); return; }
+            if (!File.Exists(fragFile)) { WriteLog(Loc.S("Не удалось вырезать фрагмент.", "Failed to cut the fragment."), "Red"); return; }
             lastOutputFile = fragFile;
             UpdateProgress(100);
-            WriteLog("\nУСПЕХ! Фрагмент скачан в: " + folderBox.Text, "Green");
-            SetStatus("Готово.");
+            WriteLog(Loc.S("\nУСПЕХ! Фрагмент скачан в: ", "\nSUCCESS! Fragment saved to: ") + folderBox.Text, "Green");
+            SetStatus(Loc.S("Готово.", "Done."));
         }
 
         private static string ResolveFfmpeg()

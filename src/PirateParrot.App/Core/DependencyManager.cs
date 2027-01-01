@@ -27,16 +27,16 @@ namespace PirateParrot.App
                 {
                     if (Settings.LoadCheckUpdates())
                     {
-                        SetStatus(onProgress, "Проверка обновлений...", 10);
+                        SetStatus(onProgress, Loc.S("Проверка обновлений...", "Checking for updates..."), 10);
                         var r = new ProcRun(AppPaths.YtDlp, "-U");
                         try { r.Run(line => { }, () => false, 60); } finally { r.Dispose(); }
                     }
-                    else SetStatus(onProgress, "yt-dlp готов", 20);
+                    else SetStatus(onProgress, Loc.S("yt-dlp готов", "yt-dlp ready"), 20);
                     onProgress(45);
                 }
                 else
                 {
-                    SetStatus(onProgress, "Скачивание yt-dlp...", 10);
+                    SetStatus(onProgress, Loc.S("Скачивание yt-dlp...", "Downloading yt-dlp..."), 10);
                     try
                     {
                         DownloadFile(YtDlpUrl, AppPaths.YtDlp, onProgress, 15, 45);
@@ -60,7 +60,7 @@ namespace PirateParrot.App
                 string ff = Path.Combine(AppPaths.AppDir, "ffmpeg.exe");
                 if (!File.Exists(ff))
                 {
-                    SetStatus(onProgress, "Скачивание ffmpeg...", 46);
+                    SetStatus(onProgress, Loc.S("Скачивание ffmpeg...", "Downloading ffmpeg..."), 46);
                     string zip = Path.Combine(Path.GetTempPath(), "ppd_ffmpeg.zip");
                     Exception last = null;
                     bool ok = false;
@@ -76,7 +76,7 @@ namespace PirateParrot.App
                         }
                         catch (Exception ex) { last = ex; try { if (File.Exists(zip)) File.Delete(zip); } catch { } }
                     }
-                    if (!ok) throw (last ?? new Exception("скачать не удалось"));
+                    if (!ok) throw (last ?? new Exception(Loc.S("скачать не удалось", "download failed")));
                     try { ExtractSingleEntry(zip, "ffmpeg.exe", ff); }
                     finally { try { File.Delete(zip); } catch { } }
                 }
@@ -92,7 +92,7 @@ namespace PirateParrot.App
                 string dn = Path.Combine(AppPaths.AppDir, "deno.exe");
                 if (!File.Exists(dn))
                 {
-                    SetStatus(onProgress, "Скачивание deno...", 74);
+                    SetStatus(onProgress, Loc.S("Скачивание deno...", "Downloading deno..."), 74);
                     string zip = Path.Combine(Path.GetTempPath(), "ppd_deno.zip");
                     try
                     {
@@ -175,7 +175,7 @@ namespace PirateParrot.App
                     }
                 }
             }
-            throw new Exception("в архиве нет " + entryName);
+            throw new Exception(Loc.S("в архиве нет ", "the archive has no ") + entryName);
         }
 
         private void SetStatus(Action<int> onProgress, string text, int pct)

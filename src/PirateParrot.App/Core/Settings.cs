@@ -27,6 +27,21 @@ namespace PirateParrot.App
             catch { }
         }
 
+        public static bool LoadLanguage()
+        {
+            try
+            {
+                if (File.Exists(AppPaths.LanguageFile)) return File.ReadAllText(AppPaths.LanguageFile).Trim() == "en";
+            }
+            catch { }
+            return false; // по умолчанию — русский
+        }
+
+        public static void SaveLanguage(bool english)
+        {
+            try { File.WriteAllText(AppPaths.LanguageFile, english ? "en" : "ru"); } catch { }
+        }
+
         public static bool LoadTheme()
         {
             try

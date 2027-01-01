@@ -25,10 +25,10 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $count = [int](git rev-list --count HEAD)
-          $ver = "0.0.$($count + 30)"
+          $count = [int](git rev-list --count HEAD -- src)
+          $ver = "0.0.$($count + 43)"
           "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Version: $ver (commits: $count)"
+          Write-Host "Version: $ver (src commits: $count)"
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4

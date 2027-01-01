@@ -16,7 +16,7 @@ namespace PirateParrot.App
             string btnHover = dark ? "#2C3742" : "#E2E9EE";
             string btnPressed = dark ? "#1B232B" : "#D3DDE4";
 
-            Text = "Справка";
+            Text = Loc.S("Справка", "Help");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -34,7 +34,7 @@ namespace PirateParrot.App
             var lblBody = new Label { Text = body, Location = new Point(0, 0), AutoSize = true, MaximumSize = new Size(525, 0), Font = new Font("Segoe UI", 9f), ForeColor = C(text), BackColor = C(bg) };
             bodyPanel.Controls.Add(lblBody);
 
-            var btnClose = new RoundButton { Text = "Закрыть", Location = new Point(240, 612), Size = new Size(120, 38), FillColor = C(btnFill), BorderColor = C(btnBorder), TextColor = C(text), HoverFill = C(btnHover), PressedFill = C(btnPressed), BackColor = C(bg) };
+            var btnClose = new RoundButton { Text = Loc.S("Закрыть", "Close"), Location = new Point(240, 612), Size = new Size(120, 38), FillColor = C(btnFill), BorderColor = C(btnBorder), TextColor = C(text), HoverFill = C(btnHover), PressedFill = C(btnPressed), BackColor = C(bg) };
             btnClose.Click += delegate { Close(); };
             Controls.Add(btnClose);
 

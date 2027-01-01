@@ -69,12 +69,12 @@ namespace PirateParrot.App
             for (int cycle = 1; cycle <= maxCycles; cycle++)
             {
                 if (cancel != null && cancel()) return false;
-                log("--- Цикл попыток " + cycle + " из " + maxCycles + " ---");
+                log(Loc.S("--- Цикл попыток ", "--- Attempt cycle ") + cycle + Loc.S(" из ", " of ") + maxCycles + " ---");
 
                 foreach (var client in clients)
                 {
                     if (cancel != null && cancel()) return false;
-                    log("  Попытка с клиентом '" + client + "'...");
+                    log(Loc.S("  Попытка с клиентом '", "  Trying client '") + client + "'...");
 
                     var argsList = new List<string>();
                     if (client != "default") { argsList.Add("--extractor-args"); argsList.Add("youtube:player_client=" + client); }
@@ -114,7 +114,7 @@ namespace PirateParrot.App
                                     progress((int)pct);
                             }
                             log(line);
-                        }, cancel, 45, status, "Клиент '" + client + "' (цикл " + cycle + ")");
+                        }, cancel, 45, status, Loc.S("Клиент '", "Client '") + client + Loc.S("' (цикл ", "' (cycle ") + cycle + ")");
                     }
                     finally { runner.Dispose(); }
 
@@ -139,7 +139,7 @@ namespace PirateParrot.App
 
                     if (files.Count > 0 && code == 0)
                     {
-                        log("  -> УСПЕХ! yt-dlp код 0, файл создан (" + Math.Round(new FileInfo(files[0]).Length / 1048576.0, 2) + " МБ).");
+                        log(Loc.S("  -> УСПЕХ! yt-dlp код 0, файл создан (", "  -> SUCCESS! yt-dlp exit code 0, file created (") + Math.Round(new FileInfo(files[0]).Length / 1048576.0, 2) + Loc.S(" МБ).", " MB)."));
                         return true;
                     }
 
@@ -151,11 +151,11 @@ namespace PirateParrot.App
                     }
                     catch { }
 
-                    if (files.Count == 0 && code == 0 && anyBig) { log("  -> Файл уже существует на диске (код 0)."); return true; }
-                    if (files.Count > 0 || anyBig) { log("  -> ВНИМАНИЕ: yt-dlp код " + code + ", но файл на диске есть."); return true; }
-                    log("  -> Клиент '" + client + "' не сработал (код " + code + "), файла нет.");
+                    if (files.Count == 0 && code == 0 && anyBig) { log(Loc.S("  -> Файл уже существует на диске (код 0).", "  -> File already exists on disk (code 0).")); return true; }
+                    if (files.Count > 0 || anyBig) { log(Loc.S("  -> ВНИМАНИЕ: yt-dlp код ", "  -> WARNING: yt-dlp code ") + code + Loc.S(", но файл на диске есть.", ", but the file exists on disk.")); return true; }
+                    log(Loc.S("  -> Клиент '", "  -> Client '") + client + Loc.S("' не сработал (код ", "' failed (code ") + code + Loc.S("), файла нет.", "), no file."));
                 }
-                log("  Ни один клиент не сработал в цикле " + cycle + ".");
+                log(Loc.S("  Ни один клиент не сработал в цикле ", "  No client succeeded in cycle ") + cycle + ".");
             }
             return false;
         }

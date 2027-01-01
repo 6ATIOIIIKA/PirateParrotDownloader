@@ -42,6 +42,7 @@
 - **формат ввода таймкодов** для режимов 3 и 4:
   - **Начало + Длительность** — задаётся старт и длина отрезка, время окончания считается автоматически;
   - **От и До** — задаётся начало и конец, длительность фрагмента считается автоматически;
+- **язык интерфейса** — русский или английский;
 - **«Проверять обновления пакетов при запуске»** — при запуске проверяет и обновляет yt-dlp (`yt-dlp -U`). Если снять галочку, запуск будет быстрее, но yt-dlp автоматически обновляться не будет;
 - **«Автообновление программы при запуске»** — проверка новых версий самой программы на GitHub (см. ниже).
 
@@ -67,7 +68,7 @@
 
 ## Автоматические версии и релизы
 
-Релиз запускается автоматически при каждом push в `main`. Версия вычисляется по числу коммитов (`0.0.(30 + число коммитов)`) и передаётся в сборку — поэтому она автоматически обновляется в свойствах exe, заголовке окна программы, окне установщика и в «Установка и удаление программ».
+Релиз запускается автоматически при каждом push в `main` (кроме правок только в README и `docs/**` — они релиз не запускают). Версия вычисляется по числу коммитов, меняющих код программы (`src/`): `0.0.(43 + число таких коммитов)`. Она передаётся в сборку — поэтому автоматически обновляется в свойствах exe, заголовке окна программы, окне установщика и в «Установка и удаление программ». Правки в документации и README номер версии не меняют.
 
 В каждый релиз публикуются два установщика: полный (`PirateParrotDownloader-Setup.exe`, всё в одном) и лёгкий (`PirateParrotDownloader-Setup-light.exe`, без движков — они загружаются при первом запуске).
 
@@ -137,6 +138,7 @@ In the **settings (⚙)** window:
 - **timecode input format** for modes 3 and 4:
   - **Start + Duration** — you set the start and the length of the fragment; the end time is calculated automatically;
   - **From and To** — you set the start and the end; the fragment duration is calculated automatically;
+- **interface language** — Russian or English;
 - **"Check for package updates at startup"** — checks and updates yt-dlp at startup (`yt-dlp -U`). If unchecked, startup is faster, but yt-dlp won't update automatically;
 - **"Auto-update the app at startup"** — checks GitHub for new versions of the app itself (see below).
 
@@ -162,7 +164,7 @@ The app checks GitHub for a new version on its own (when "Auto-update the app at
 
 ## Automatic versions and releases
 
-A release is triggered automatically on every push to `main`. The version is computed from the commit count (`0.0.(30 + commits)`) and passed into the build — so it updates automatically in the exe properties, the app window title, the installer window and in "Programs and Features".
+A release is triggered automatically on every push to `main` (except README/`docs/**`-only changes — they do not trigger a release). The version is computed from the number of commits that change the app code (`src/`): `0.0.(43 + number of such commits)`. It is passed into the build — so it updates automatically in the exe properties, the app window title, the installer window and in "Programs and Features". Documentation and README edits do not change the version number.
 
 Each release ships two installers: the full one (`PirateParrotDownloader-Setup.exe`, all-in-one) and the light one (`PirateParrotDownloader-Setup-light.exe`, no engines — they are downloaded on first launch).
 

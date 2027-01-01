@@ -10,6 +10,7 @@ namespace PirateParrot.App
         static void Main()
         {
             ApplicationConfiguration.Initialize();
+            Loc.English = Settings.LoadLanguage();
 
             try { Environment.SetEnvironmentVariable("DENO_DIR", System.IO.Path.Combine(AppPaths.AppDir, "deno_cache")); } catch { }
             DependencyManager.CleanupTemp();
@@ -33,7 +34,7 @@ namespace PirateParrot.App
                     // главное окно собираем под уже показанным сплэшем
                     main = new MainForm();
 
-                    splash.Status = "Готово";
+                    splash.Status = Loc.S("Готово", "Ready");
                     splash.Percent = 100;
                     Application.DoEvents();
                     Thread.Sleep(150);

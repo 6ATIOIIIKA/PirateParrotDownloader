@@ -62,7 +62,7 @@ namespace PirateParrot.App
                     return -3;
                 }
                 if (onStatus != null && !string.IsNullOrEmpty(statusText))
-                    onStatus(statusText + " — " + (int)(DateTime.Now - start).TotalSeconds + " с");
+                    onStatus(statusText + " — " + (int)(DateTime.Now - start).TotalSeconds + Loc.S(" с", " s"));
                 Application.DoEvents();
                 Thread.Sleep(50);
             }
