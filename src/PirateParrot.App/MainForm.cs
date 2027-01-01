@@ -65,6 +65,12 @@ namespace PirateParrot.App
                 AppUpdater.ReleaseInfo rel = null;
                 try { rel = AppUpdater.CheckLatest(); } catch { }
                 if (rel == null || !AppUpdater.IsNewer(rel.Version, AppInfo.Version)) return;
+                try
+                {
+                    string notes = AppUpdater.GetChangelogBetween(AppInfo.Version, rel.Version, Loc.English);
+                    if (!string.IsNullOrWhiteSpace(notes)) rel.Body = notes;
+                }
+                catch { }
                 try { BeginInvoke((Action)delegate { PromptProgramUpdate(rel); }); } catch { }
             });
             t.IsBackground = true;
@@ -79,7 +85,7 @@ namespace PirateParrot.App
             string msg =
                 Loc.S("Доступна новая версия программы: v", "A new app version is available: v") + rel.Version + "\r\n" +
                 Loc.S("Установлена версия: v", "Installed version: v") + AppInfo.Version + "\r\n\r\n" +
-                (notes.Length > 0 ? Loc.S("Что нового в v", "What's new in v") + rel.Version + ":\r\n" + notes + "\r\n\r\n" : "") +
+                (notes.Length > 0 ? Loc.S("Список изменений:", "Changelog:") + "\r\n" + notes + "\r\n\r\n" : "") +
                 Loc.S("Действительно обновить программу с версии ", "Update the app from version ") + AppInfo.Version + Loc.S(" до ", " to ") + rel.Version + "?\r\n\r\n" +
                 Loc.S("Будут скачаны только файлы программы (движки не затрагиваются), затем программа перезапустится.", "Only the app files will be downloaded (the engines are not touched), then the app will restart.");
             var res = MessageBox.Show(this, msg,
@@ -642,10 +648,39 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
                     reason = Loc.S("после установки версия не изменилась", "the version did not change after installation");
                 }
                 string fromTo = Loc.S("Обновление с версии v", "Update from version v") + oldVer + Loc.S(" на версию v", " to v") + newVer;
-                if (ok) WriteLogBig(fromTo + Loc.S(" завершено успешно.", " completed successfully."), "Green");
+                if (ok) { WriteLogBig(fromTo + Loc.S(" завершено успешно.", " completed successfully."), "Green"); ShowUpdateChangelog(oldVer, newVer); }
                 else WriteLogBig(fromTo + Loc.S(" не удалось: ", " failed: ") + reason + ".", "Red");
             }
             catch { }
+        }
+
+        private void ShowUpdateChangelog(string oldVer, string newVer)
+        {
+            var t = new System.Threading.Thread(delegate ()
+            {
+                string notes = null;
+                try { notes = AppUpdater.GetChangelogBetween(oldVer, newVer, Loc.English); } catch { }
+                try
+                {
+                    BeginInvoke((Action)delegate
+                    {
+                        if (string.IsNullOrWhiteSpace(notes))
+                        {
+                            WriteLog(Loc.S("Список изменений получить не удалось.", "Could not fetch the changelog."));
+                            return;
+                        }
+                        WriteLog(Loc.S("Список изменений с версии v", "Changelog from version v") + oldVer + Loc.S(" до v", " to v") + newVer + ":", "DarkGreen");
+                        foreach (var line in notes.Split('\n'))
+                        {
+                            string l = line.TrimEnd('\r').TrimEnd();
+                            if (l.Length > 0) WriteLog(l);
+                        }
+                    });
+                }
+                catch { }
+            });
+            t.IsBackground = true;
+            t.Start();
         }
 
         private void LogFolderSelected(string dir)

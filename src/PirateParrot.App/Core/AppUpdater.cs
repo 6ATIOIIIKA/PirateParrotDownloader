@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -55,6 +56,74 @@ namespace PirateParrot.App
                 }
             }
             catch { return null; }
+        }
+
+        // Последние релизы (новые первыми). Нужно для списка изменений за несколько версий.
+        public static List<ReleaseInfo> GetReleases(int count)
+        {
+            var list = new List<ReleaseInfo>();
+            try
+            {
+                string json = GetText("https://api.github.com/repos/" + Owner + "/" + Repo + "/releases?per_page=" + count);
+                if (string.IsNullOrEmpty(json)) return list;
+                using (var doc = JsonDocument.Parse(json))
+                {
+                    foreach (var r in doc.RootElement.EnumerateArray())
+                    {
+                        string tag = null, body = null;
+                        if (r.TryGetProperty("tag_name", out var t)) tag = t.GetString();
+                        if (r.TryGetProperty("body", out var b)) body = b.GetString();
+                        if (string.IsNullOrEmpty(tag)) continue;
+                        list.Add(new ReleaseInfo { Version = tag.TrimStart('v', 'V'), Body = body });
+                    }
+                }
+            }
+            catch { }
+            return list;
+        }
+
+        // Список изменений за все версии в диапазоне (oldVer; newVer] — от старой к новой, включая промежуточные.
+        public static string GetChangelogBetween(string oldVer, string newVer, bool english)
+        {
+            var rels = GetReleases(30);
+            rels.Reverse();
+            var sb = new StringBuilder();
+            foreach (var r in rels)
+            {
+                if (!IsNewer(r.Version, oldVer)) continue;
+                if (IsNewer(r.Version, newVer)) continue;
+                string text = PickLanguage(r.Body, english);
+                if (string.IsNullOrWhiteSpace(text)) continue;
+                if (sb.Length > 0) sb.Append("\n");
+                sb.Append("v").Append(r.Version).Append(":\n").Append(text).Append("\n");
+            }
+            return sb.ToString().Trim();
+        }
+
+        // В описании релиза идут два блока: **Русский** ... **English** ... — берём нужный по языку интерфейса.
+        private static string PickLanguage(string body, bool english)
+        {
+            if (string.IsNullOrEmpty(body)) return "";
+            const string ruMark = "**Русский**";
+            const string enMark = "**English**";
+            int iRu = body.IndexOf(ruMark, StringComparison.Ordinal);
+            int iEn = body.IndexOf(enMark, StringComparison.Ordinal);
+            if (iRu < 0 && iEn < 0) return body.Trim();
+            string ru = null, en = null;
+            if (iRu >= 0)
+            {
+                int start = iRu + ruMark.Length;
+                int end = (iEn > iRu) ? iEn : body.Length;
+                ru = body.Substring(start, end - start).Trim();
+            }
+            if (iEn >= 0)
+            {
+                int start = iEn + enMark.Length;
+                int end = (iRu > iEn) ? iRu : body.Length;
+                en = body.Substring(start, end - start).Trim();
+            }
+            if (english) return en ?? ru ?? body.Trim();
+            return ru ?? en ?? body.Trim();
         }
 
         public static bool IsNewer(string latest, string current)

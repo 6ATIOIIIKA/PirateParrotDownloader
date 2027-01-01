@@ -2,6 +2,16 @@
 
 Секция текущей версии автоматически попадает в описание GitHub-релиза и показывается в программе в окне предложения обновления.
 
+## v0.0.78
+
+**Русский**
+- После успешного обновления в лог программы выводится список изменений от прошлой версии до установленной — вместе со всеми промежуточными версиями.
+- В окне предложения обновления список изменений тоже собирается за все версии от установленной до новой.
+
+**English**
+- After a successful update the app log now shows the changelog from the previous version to the installed one, including all intermediate versions.
+- The update prompt also lists changes for every version between the installed and the new one.
+
 ## v0.0.77
 
 **Русский**
