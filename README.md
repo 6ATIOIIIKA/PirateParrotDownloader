@@ -1,4 +1,8 @@
+<a id="russian"></a>
+
 # PirateParrotDownloader
+
+**Язык / Language:** Русский · [English](#english)
 
 Скачивание и нарезка видео с YouTube, VK, Vevo и других площадок. Бесплатно, с открытым исходным кодом (GPLv3).
 
@@ -94,6 +98,12 @@ GNU General Public License v3.0 (GPLv3) — см. `LICENSE`. Программа 
 
 ---
 
+<p align="center"><b>⬇⬇⬇ ENGLISH VERSION ⬇⬇⬇</b></p>
+
+---
+
+<a id="english"></a>
+
 # PirateParrotDownloader (English)
 
 Download and trim videos from YouTube, VK, Vevo and other platforms. Free and open source (GPLv3).
@@ -187,3 +197,7 @@ Third-party component licenses — see `THIRD-PARTY-LICENSES.txt`.
 ## License
 
 GNU General Public License v3.0 (GPLv3) — see `LICENSE`. The app is free, the source code is open. Donations are welcome but not required.
+
+---
+
+<sub><a href="#russian">↑ Back to the Russian version / К русской версии</a></sub>
