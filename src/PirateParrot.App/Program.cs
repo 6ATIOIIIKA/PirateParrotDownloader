@@ -12,6 +12,7 @@ namespace PirateParrot.App
             ApplicationConfiguration.Initialize();
 
             try { Environment.SetEnvironmentVariable("DENO_DIR", System.IO.Path.Combine(AppPaths.AppDir, "deno_cache")); } catch { }
+            DependencyManager.CleanupTemp();
 
             MainForm main = null;
 

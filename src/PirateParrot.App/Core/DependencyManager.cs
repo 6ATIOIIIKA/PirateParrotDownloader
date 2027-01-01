@@ -79,8 +79,8 @@ namespace PirateParrot.App
                         catch (Exception ex) { last = ex; try { if (File.Exists(zip)) File.Delete(zip); } catch { } }
                     }
                     if (!ok) throw (last ?? new Exception("скачать не удалось"));
-                    ExtractSingleEntry(zip, "ffmpeg.exe", ff);
-                    try { File.Delete(zip); } catch { }
+                    try { ExtractSingleEntry(zip, "ffmpeg.exe", ff); }
+                    finally { try { File.Delete(zip); } catch { } }
                 }
             }
             catch (Exception ex)
@@ -96,9 +96,12 @@ namespace PirateParrot.App
                 {
                     SetStatus(onProgress, "Скачивание deno...", 74);
                     string zip = Path.Combine(Path.GetTempPath(), "ppd_deno.zip");
-                    DownloadFile(DenoUrl, zip, onProgress, 74, 95);
-                    ExtractSingleEntry(zip, "deno.exe", dn);
-                    try { File.Delete(zip); } catch { }
+                    try
+                    {
+                        DownloadFile(DenoUrl, zip, onProgress, 74, 95);
+                        ExtractSingleEntry(zip, "deno.exe", dn);
+                    }
+                    finally { try { File.Delete(zip); } catch { } }
                 }
             }
             catch (Exception ex)
@@ -107,6 +110,25 @@ namespace PirateParrot.App
             }
 
             onProgress(100);
+        }
+
+        // Уборка временных файлов, которые могли остаться от докачки движков или обновления.
+        public static void CleanupTemp()
+        {
+            try
+            {
+                string tmp = Path.GetTempPath();
+                foreach (var name in new[] { "ppd_ffmpeg.zip", "ppd_deno.zip", "PirateParrotDownloader-Setup-light.exe" })
+                {
+                    try
+                    {
+                        string p = Path.Combine(tmp, name);
+                        if (File.Exists(p)) File.Delete(p);
+                    }
+                    catch { }
+                }
+            }
+            catch { }
         }
 
         private static void ExtractSingleEntry(string zipPath, string entryName, string dest)
