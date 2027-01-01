@@ -218,4 +218,4 @@ GNU General Public License v3.0 (GPLv3) — see `LICENSE`. The app is free, the 
 
 ---
 
-**Язык / Language:** [Русский](#russian) · English
+**Язык / Language:** [Русский](#russian) · [English](#english)
