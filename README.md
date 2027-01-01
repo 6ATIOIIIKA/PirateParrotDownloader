@@ -38,8 +38,8 @@
 
 Формат ввода выбирается в настройках (⚙):
 
-- **Начало + Длительность** — задаётся старт и длина отрезка, время окончания считается автоматически;
-- **От и До** — задаётся начало и конец, длительность фрагмента считается автоматически.
+- **Начало + Длительность** — «Начало» это таймкод стартовой точки отрезка, «Длительность» — длина отрезка от этой стартовой точки (не время окончания). Конец программа считает сама: Начало + Длительность. Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок с 00:10:00 по 00:12:00.
+- **От и До** — «От» и «До» это два таймкода: начало и конец отрезка. Длительность программа считает сама: До − От. Пример: От 00:10:00, До 00:12:00 → длительность фрагмента 00:02:00.
 
 `00:00:00` в поле «Конец (До)» или «Длительность» — до конца видео.
 Кнопка «Узнать длительность» показывает длину видео — удобно для выбора таймкодов.
@@ -148,8 +148,8 @@ Both links always point to the latest release. The version number updates automa
 
 The input format is selected in settings (⚙):
 
-- **Start + Duration** — you set the start and the length of the fragment; the end time is calculated automatically;
-- **From and To** — you set the start and the end; the fragment duration is calculated automatically.
+- **Start + Duration** — «Start» is the timecode of the fragment start, «Duration» is the length of the fragment from that start point (not the end time). The app calculates the end itself: Start + Duration. Example: Start 00:10:00, Duration 00:02:00 → the fragment from 00:10:00 to 00:12:00.
+- **From and To** — «From» and «To» are two timecodes: the start and the end of the fragment. The app calculates the duration itself: To − From. Example: From 00:10:00, To 00:12:00 → fragment duration 00:02:00.
 
 `00:00:00` in the «End (To)» or «Duration» field — until the end of the video.
 The «Get duration» button shows the video length — handy for picking timecodes.

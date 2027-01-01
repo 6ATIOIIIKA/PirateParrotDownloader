@@ -365,8 +365,8 @@ Downloads only the video segment (MP4) selected by timecodes.
 
 TIMECODES (modes 3 and 4)
 The input format is selected in settings (the ⚙ button next to the mode selector):
-• «Start + Duration» — you set the start and the fragment length; the end time is calculated automatically.
-• «From and To» — you set the start and the end; the fragment duration is calculated automatically.
+• «Start + Duration» — «Start» is the timecode of the fragment start, «Duration» is the length of the fragment from that start point (not the end time). The app calculates the end itself: Start + Duration.
+• «From and To» — «From» and «To» are two timecodes: the start and the end of the fragment. The app calculates the duration itself: To − From.
 00:00:00 in «End (To)» or «Duration» = until the end of the video.
 The «Get duration» button shows the video length to make picking timecodes easier.
 The hint under the timers is the same for both modes: mode 4 cuts video (MP4), mode 3 cuts audio (MP3).
@@ -406,8 +406,8 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
 
 ТАЙМКОДЫ (режимы 3 и 4)
 Формат ввода выбирается в настройках (кнопка ⚙ справа от выбора режима):
-• «Начало + Длительность» — задаётся старт и длина отрезка, время окончания считается автоматически.
-• «От и До» — задаётся начало и конец, длительность фрагмента считается автоматически.
+• «Начало + Длительность» — «Начало» это таймкод стартовой точки отрезка, «Длительность» — длина отрезка от этой стартовой точки (не время окончания). Конец программа считает сама: Начало + Длительность.
+• «От и До» — «От» и «До» это два таймкода: начало и конец отрезка. Длительность программа считает сама: До − От.
 00:00:00 в «Конец (До)» или «Длительность» = до конца видео.
 Кнопка «Узнать длительность» показывает длину видео для удобного выбора таймкодов.
 Подсказка под таймерами одна и та же для обоих режимов: в режиме 4 вырезается видео (MP4), в режиме 3 — звук (MP3).
@@ -525,8 +525,8 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
         {
             bool fromTo = timeMode == 2;
             string text = fromTo
-                ? Loc.S("«Начало (От)» — с какой секунды начинается фрагмент, «Конец (До)» — по какую секунду. Пример: От 00:10:00, До 00:12:00 → длительность фрагмента 00:02:00. Если Конец 00:00:00 — до конца видео.", "«Start (From)» — the second the fragment starts at; «End (To)» — the second it ends at. Example: From 00:10:00, To 00:12:00 → fragment duration 00:02:00. If End is 00:00:00 — until the end of the video.")
-                : Loc.S("«Начало» — с какой секунды начинается фрагмент, «Длительность» — сколько секунд от этого момента отрезать. Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок 00:10:00–00:12:00. Если Длительность 00:00:00 — до конца видео.", "«Start» — the second the fragment starts at; «Duration» — how many seconds to cut from that point. Example: Start 00:10:00, Duration 00:02:00 → fragment 00:10:00–00:12:00. If Duration is 00:00:00 — until the end of the video.");
+                ? Loc.S("«Начало (От)» и «Конец (До)» — два таймкода: «От» — где отрезок начинается, «До» — где заканчивается. Длительность программа считает сама: До − От. Пример: От 00:10:00, До 00:12:00 → длительность фрагмента 00:02:00. Если Конец (До) 00:00:00 — до конца видео.", "«Start (From)» and «End (To)» are two timecodes: «From» is where the fragment starts, «To» is where it ends. The app calculates the duration itself: To − From. Example: From 00:10:00, To 00:12:00 → fragment duration 00:02:00. If End (To) is 00:00:00 — until the end of the video.")
+                : Loc.S("«Начало» — таймкод стартовой точки отрезка. «Длительность» — длина отрезка от этой стартовой точки (не время окончания). Конец программа считает сама: Начало + Длительность. Пример: Начало 00:10:00, Длительность 00:02:00 → отрезок с 00:10:00 по 00:12:00. Если Длительность 00:00:00 — до конца видео.", "«Start» is the timecode of the fragment start. «Duration» is the length of the fragment from that start point (not the end time). The app calculates the end itself: Start + Duration. Example: Start 00:10:00, Duration 00:02:00 → the fragment from 00:10:00 to 00:12:00. If Duration is 00:00:00 — until the end of the video.");
             if (lblMode4Hint != null) lblMode4Hint.Text = text;
             if (lblAudioCutHint != null) lblAudioCutHint.Text = text;
         }

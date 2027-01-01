@@ -61,8 +61,8 @@ namespace PirateParrot.App
             Controls.Add(cardTime);
             rbMode1 = new RadioButton { Text = Loc.S("Начало + Длительность", "Start + Duration"), AutoSize = true, Location = new Point(18, 32), Checked = timeMode != 2 };
             rbMode2 = new RadioButton { Text = Loc.S("От и До", "From and To"), AutoSize = true, Location = new Point(18, 92), Checked = timeMode == 2 };
-            hint1 = new Label { Text = Loc.S("Задаётся старт и длина отрезка, время окончания считается автоматически (по умолчанию).", "You set the start and the fragment length; the end time is calculated automatically (default)."), Location = new Point(40, 56), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
-            hint2 = new Label { Text = Loc.S("Задаётся начало и конец, длительность фрагмента считается автоматически.", "You set the start and the end; the fragment duration is calculated automatically."), Location = new Point(40, 116), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
+            hint1 = new Label { Text = Loc.S("«Начало» — таймкод стартовой точки отрезка, «Длительность» — длина отрезка от этой точки (не время окончания). Конец считается автоматически: Начало + Длительность. По умолчанию.", "«Start» is the timecode of the fragment start, «Duration» is the length of the fragment from that point (not the end time). The end is computed automatically: Start + Duration (default)."), Location = new Point(40, 56), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
+            hint2 = new Label { Text = Loc.S("«От» и «До» — два таймкода: начало и конец отрезка. Длительность считается автоматически: До − От.", "«From» and «To» are two timecodes: the start and the end of the fragment. The duration is calculated automatically: To − From."), Location = new Point(40, 116), Size = new Size(520, 32), Font = new Font("Segoe UI", 8.5f) };
             cardTime.Controls.AddRange(new Control[] { rbMode1, hint1, rbMode2, hint2 });
 
             cardLang = new RoundCard { Text = "Язык / Language", Location = new Point(14, 526), Size = new Size(572, 82) };
