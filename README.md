@@ -138,8 +138,8 @@ Both links always point to the latest release. The version number updates automa
 
 Conveniences in the main window:
 
-- URL field with built-in buttons **«📋 Вставить»** (paste from clipboard) and **✕** (clear the field).
-- **«📂 Открыть»** (Open) button — opens the last downloaded file (or the save folder) in Explorer.
+- URL field with built-in buttons **«📋 Paste»** (paste from the clipboard) and **✕** (clear the field).
+- **«📂 Open»** button — opens the last downloaded file (or the save folder) in Explorer.
 - The log window shows progress; if the save folder is not selected yet, the app reminds you about it and clears the reminder once you choose one.
 
 In the **settings (⚙)** window:
