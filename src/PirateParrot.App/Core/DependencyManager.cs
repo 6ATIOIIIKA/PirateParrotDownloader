@@ -13,11 +13,7 @@ namespace PirateParrot.App
 
         private const string YtDlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe";
         private const string DenoUrl = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip";
-        private static readonly string[] FfmpegUrls = new[]
-        {
-            "https://github.com/GyanD/codexffmpeg/releases/latest/download/ffmpeg-release-essentials.zip",
-            "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
-        };
+        private const string FfmpegFallbackUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip";
 
         public void EnsureAll(Action<int> onProgress)
         {
@@ -68,8 +64,10 @@ namespace PirateParrot.App
                     string zip = Path.Combine(Path.GetTempPath(), "ppd_ffmpeg.zip");
                     Exception last = null;
                     bool ok = false;
-                    foreach (var url in FfmpegUrls)
+                    string[] urls = new string[] { ResolveFfmpegEssentialsUrl(), FfmpegFallbackUrl };
+                    foreach (var url in urls)
                     {
+                        if (string.IsNullOrEmpty(url)) continue;
                         try
                         {
                             DownloadFile(url, zip, onProgress, 46, 72);
@@ -110,6 +108,39 @@ namespace PirateParrot.App
             }
 
             onProgress(100);
+        }
+
+        // Ссылка на свежий essentials-архив ffmpeg у GyanD (имя файла содержит версию, поэтому берём через API релиза).
+        private static string ResolveFfmpegEssentialsUrl()
+        {
+            try
+            {
+                using (var http = new HttpClient())
+                {
+                    http.Timeout = TimeSpan.FromSeconds(10);
+                    try { http.DefaultRequestHeaders.UserAgent.ParseAdd("PirateParrotDownloader/" + AppInfo.Version); } catch { }
+                    try { http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json"); } catch { }
+                    string json = http.GetStringAsync("https://api.github.com/repos/GyanD/codexffmpeg/releases/latest").GetAwaiter().GetResult();
+                    using (var doc = System.Text.Json.JsonDocument.Parse(json))
+                    {
+                        System.Text.Json.JsonElement assets;
+                        if (doc.RootElement.TryGetProperty("assets", out assets))
+                        {
+                            foreach (var a in assets.EnumerateArray())
+                            {
+                                string name = null, url = null;
+                                System.Text.Json.JsonElement el;
+                                if (a.TryGetProperty("name", out el)) name = el.GetString();
+                                if (name == null || !name.EndsWith("essentials_build.zip", StringComparison.OrdinalIgnoreCase)) continue;
+                                if (a.TryGetProperty("browser_download_url", out el)) url = el.GetString();
+                                if (!string.IsNullOrEmpty(url)) return url;
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+            return null;
         }
 
         // Уборка временных файлов, которые могли остаться от докачки движков или обновления.
@@ -159,6 +190,7 @@ namespace PirateParrot.App
             using (var http = new HttpClient())
             {
                 http.Timeout = TimeSpan.FromSeconds(30);
+                try { http.DefaultRequestHeaders.UserAgent.ParseAdd("PirateParrotDownloader/" + AppInfo.Version); } catch { }
                 using (var resp = http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult())
                 {
                     resp.EnsureSuccessStatusCode();
@@ -166,19 +198,28 @@ namespace PirateParrot.App
                     using (var stream = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
                     using (var fs = File.Create(dest))
                     {
-                        var buf = new byte[81920];
+                        var buf = new byte[1 << 20];
                         long read = 0;
                         int n;
+                        int lastPct = -1;
+                        long lastTick = -1000;
+                        var sw = System.Diagnostics.Stopwatch.StartNew();
                         while ((n = stream.Read(buf, 0, buf.Length)) > 0)
                         {
                             fs.Write(buf, 0, n);
                             read += n;
-                            if (total > 0)
+                            if (total > 0 && onProgress != null)
                             {
                                 int pct = from + (int)((long)(to - from) * read / total);
-                                if (onProgress != null) onProgress(pct);
+                                long now = sw.ElapsedMilliseconds;
+                                if (pct != lastPct && now - lastTick >= 100)
+                                {
+                                    lastPct = pct;
+                                    lastTick = now;
+                                    onProgress(pct);
+                                    Application.DoEvents(); // перерисовка сплэша не чаще ~10 раз в секунду
+                                }
                             }
-                            Application.DoEvents();
                         }
                     }
                 }
