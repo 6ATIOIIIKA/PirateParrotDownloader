@@ -1,16 +1,23 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using System.Net.Http;
 using System.Windows.Forms;
 
 namespace PirateParrot.App
 {
-    /// <summary>Проверка и подготовка зависимостей при старте. В финальной сборке бинарники уже вшиты установщиком; здесь — докачка yt-dlp, если его нет.</summary>
+    /// <summary>Проверка и подготовка зависимостей при старте: при полной установке бинарники уже на месте, при лёгкой — недостающие движки докачиваются.</summary>
     public class DependencyManager
     {
         public Action<string> OnStatus;
 
         private const string YtDlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe";
+        private const string DenoUrl = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip";
+        private static readonly string[] FfmpegUrls = new[]
+        {
+            "https://github.com/GyanD/codexffmpeg/releases/latest/download/ffmpeg-release-essentials.zip",
+            "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
+        };
 
         public void EnsureAll(Action<int> onProgress)
         {
@@ -51,21 +58,71 @@ namespace PirateParrot.App
                 if (OnStatus != null) OnStatus("yt-dlp: " + ex.Message);
             }
 
-            // ffmpeg (в финале вшит установщиком; здесь — из папки программы или PATH)
-            SetStatus(onProgress, "Проверка ffmpeg...", 60);
+            // ffmpeg: если нет в папке программы — качаем архив и достаём из него ffmpeg.exe
             try
             {
-                var local = Path.Combine(AppPaths.AppDir, "ffmpeg.exe");
-                if (!File.Exists(local)) { /* ffmpeg из PATH или будет вшит установщиком */ }
+                string ff = Path.Combine(AppPaths.AppDir, "ffmpeg.exe");
+                if (!File.Exists(ff))
+                {
+                    SetStatus(onProgress, "Скачивание ffmpeg...", 46);
+                    string zip = Path.Combine(Path.GetTempPath(), "ppd_ffmpeg.zip");
+                    Exception last = null;
+                    bool ok = false;
+                    foreach (var url in FfmpegUrls)
+                    {
+                        try
+                        {
+                            DownloadFile(url, zip, onProgress, 46, 72);
+                            ok = true;
+                            break;
+                        }
+                        catch (Exception ex) { last = ex; try { if (File.Exists(zip)) File.Delete(zip); } catch { } }
+                    }
+                    if (!ok) throw (last ?? new Exception("скачать не удалось"));
+                    ExtractSingleEntry(zip, "ffmpeg.exe", ff);
+                    try { File.Delete(zip); } catch { }
+                }
             }
-            catch { }
-            onProgress(75);
+            catch (Exception ex)
+            {
+                if (OnStatus != null) OnStatus("ffmpeg: " + ex.Message);
+            }
 
             // deno
-            SetStatus(onProgress, "Проверка deno...", 82);
-            onProgress(92);
+            try
+            {
+                string dn = Path.Combine(AppPaths.AppDir, "deno.exe");
+                if (!File.Exists(dn))
+                {
+                    SetStatus(onProgress, "Скачивание deno...", 74);
+                    string zip = Path.Combine(Path.GetTempPath(), "ppd_deno.zip");
+                    DownloadFile(DenoUrl, zip, onProgress, 74, 95);
+                    ExtractSingleEntry(zip, "deno.exe", dn);
+                    try { File.Delete(zip); } catch { }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (OnStatus != null) OnStatus("deno: " + ex.Message);
+            }
 
             onProgress(100);
+        }
+
+        private static void ExtractSingleEntry(string zipPath, string entryName, string dest)
+        {
+            using (var zip = ZipFile.OpenRead(zipPath))
+            {
+                foreach (var e in zip.Entries)
+                {
+                    if (string.Equals(e.Name, entryName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        e.ExtractToFile(dest, true);
+                        return;
+                    }
+                }
+            }
+            throw new Exception("в архиве нет " + entryName);
         }
 
         private void SetStatus(Action<int> onProgress, string text, int pct)
