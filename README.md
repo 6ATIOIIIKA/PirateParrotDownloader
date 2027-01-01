@@ -85,9 +85,103 @@
 
 ## Документация
 
-- Макет окна установщика: `docs/installer-mockup.html`.
 - Сборка и релиз: `docs/RELEASE.md`.
 
 ## Лицензия
 
 GNU General Public License v3.0 (GPLv3) — см. `LICENSE`. Программа бесплатная, исходный код открыт. Донаты приветствуются, но не обязательны.
+
+---
+
+# PirateParrotDownloader (English)
+
+Download and trim videos from YouTube, VK, Vevo and other platforms. Free and open source (GPLv3).
+
+## Download
+
+**[⬇ Download the installer (single file)](https://github.com/6ATIOIIIKA/PirateParrotDownloader/releases/latest/download/PirateParrotDownloader-Setup.exe)**
+
+Single file `PirateParrotDownloader-Setup.exe`: run → install → done. Everything needed (the app, yt-dlp, ffmpeg, deno) is bundled inside — no internet needed for installation; it is only needed to download videos.
+
+**[⬇ Download the light installer (single file)](https://github.com/6ATIOIIIKA/PirateParrotDownloader/releases/latest/download/PirateParrotDownloader-Setup-light.exe)**
+
+Single file `PirateParrotDownloader-Setup-light.exe`: run → install → done. App files only — the engines (yt-dlp, ffmpeg, deno) are not bundled: the app downloads any missing ones itself after installation, on first launch (internet is required for that).
+
+Both links always point to the latest release. The version number updates automatically with every release.
+
+> **If Windows shows the SmartScreen dialog** "Windows protected your PC": click **"More info" → "Run anyway"**. The installer is not digitally signed yet — signing is in progress (SignPath for open source).
+
+## Supported platforms
+
+- **YouTube** — the primary, well-tested option.
+- **VK** — tested, works.
+- **Vevo** — tested, works.
+- **Other platforms** — the app is powered by **yt-dlp**, which supports many sites, so other platforms often work too; stability on them is not guaranteed.
+
+## Features
+
+- **Mode 1** — download the full video (MP4, best quality).
+- **Mode 2** — download and split into equal parts.
+- **Mode 3** — download audio only (MP3), with an option to cut a fragment.
+- **Mode 4** — download a video fragment by timecode.
+
+Conveniences in the main window:
+
+- URL field with built-in buttons **«📋 Вставить»** (paste from clipboard) and **✕** (clear the field).
+- **«📂 Открыть»** (Open) button — opens the last downloaded file (or the save folder) in Explorer.
+- The log window shows progress; if the save folder is not selected yet, the app reminds you about it and clears the reminder once you choose one.
+
+In the **settings (⚙)** window:
+
+- **theme** — light or dark;
+- **timecode input format** for modes 3 and 4:
+  - **Start + Duration** — you set the start and the length of the fragment; the end time is calculated automatically;
+  - **From and To** — you set the start and the end; the fragment duration is calculated automatically;
+- **"Check for package updates at startup"** — checks and updates yt-dlp at startup (`yt-dlp -U`). If unchecked, startup is faster, but yt-dlp won't update automatically;
+- **"Auto-update the app at startup"** — checks GitHub for new versions of the app itself (see below).
+
+## App updates
+
+The app checks GitHub for a new version on its own (when "Auto-update the app at startup" is enabled, which is on by default). If a new version is available, the app asks for confirmation: "Update the app from version X to Y?" — Yes/No. If you agree, it downloads the update (app files only — the ffmpeg, deno and yt-dlp engines are not re-downloaded), installs it silently and restarts. No need to reinstall the app or download the installer again.
+
+## Install and uninstall
+
+- The installer puts the app and its components into the folder you choose and creates Desktop and Start menu shortcuts.
+- Uninstall via **"Programs and Features"** (Control Panel) or `Uninstall.exe` in the app folder. The installation folder is removed completely.
+- On first launch, choose a folder for saving videos (a big reminder appears in the log window).
+
+## Requirements
+
+- Windows 10/11, 64-bit.
+
+## Technologies
+
+- .NET 8, C#, WinForms.
+- Installer — C#/WPF, offline, with bundled components.
+- Build and releases — GitHub Actions.
+
+## Automatic versions and releases
+
+A release is triggered automatically on every push to `main`. The version is computed from the commit count (`0.0.(30 + commits)`) and passed into the build — so it updates automatically in the exe properties, the app window title, the installer window and in "Programs and Features".
+
+Each release ships two installers: the full one (`PirateParrotDownloader-Setup.exe`, all-in-one) and the light one (`PirateParrotDownloader-Setup-light.exe`, no engines — they are downloaded on first launch).
+
+## Code signing
+
+The installer is not digitally signed yet — free signing for open source via SignPath Foundation is planned. Once it is connected, the signing step in the release workflow will be enabled automatically.
+
+## Bundled components
+
+- **yt-dlp** — download engine.
+- **ffmpeg** — cutting and video processing.
+- **deno** — helper engine for YouTube.
+
+Third-party component licenses — see `THIRD-PARTY-LICENSES.txt`.
+
+## Documentation
+
+- Build and release: `docs/RELEASE.md`.
+
+## License
+
+GNU General Public License v3.0 (GPLv3) — see `LICENSE`. The app is free, the source code is open. Donations are welcome but not required.
