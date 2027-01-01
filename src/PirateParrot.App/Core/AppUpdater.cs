@@ -20,6 +20,7 @@ namespace PirateParrot.App
         {
             public string Version;
             public string DownloadUrl;
+            public string Body;
         }
 
         public static ReleaseInfo CheckLatest()
@@ -34,6 +35,8 @@ namespace PirateParrot.App
                     string tag = null;
                     if (root.TryGetProperty("tag_name", out var t)) tag = t.GetString();
                     if (string.IsNullOrEmpty(tag)) return null;
+                    string body = null;
+                    if (root.TryGetProperty("body", out var b)) body = b.GetString();
                     string url = null;
                     if (root.TryGetProperty("assets", out var assets))
                     {
@@ -48,7 +51,7 @@ namespace PirateParrot.App
                         }
                     }
                     if (url == null) return null; // в релизе нет отдельного exe для самообновления
-                    return new ReleaseInfo { Version = tag.TrimStart('v', 'V'), DownloadUrl = url };
+                    return new ReleaseInfo { Version = tag.TrimStart('v', 'V'), DownloadUrl = url, Body = body };
                 }
             }
             catch { return null; }
@@ -149,7 +152,13 @@ namespace PirateParrot.App
         {
             try
             {
-                var psi = new ProcessStartInfo(installerPath, "/S \"" + targetDir + "\" /W /R");
+                // AppContext.BaseDirectory всегда заканчивается '\', а внутри кавычек хвостовой '\' экранирует
+                // закрывающую кавычку — установщик получал один склеенный аргумент вида: C:\dir\App" /W /R
+                // (путь с мусором, /W и /R проглочены). Поэтому '\' срезаем и кавычим путь аккуратно.
+                string dir = (targetDir ?? "").Trim().TrimEnd('\\');
+                if (dir.Length == 2 && dir[1] == ':') dir += "\\"; // корень диска вида D:\
+                string quoted = "\"" + (dir.EndsWith("\\") ? dir + "\\" : dir) + "\"";
+                var psi = new ProcessStartInfo(installerPath, "/S " + quoted + " /W /R");
                 psi.UseShellExecute = true;
                 Process.Start(psi);
                 return true;

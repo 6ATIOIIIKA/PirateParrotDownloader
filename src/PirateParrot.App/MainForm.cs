@@ -74,11 +74,15 @@ namespace PirateParrot.App
         private void PromptProgramUpdate(AppUpdater.ReleaseInfo rel)
         {
             if (IsDisposed || operationInProgress) return;
-            var res = MessageBox.Show(this,
+            string notes = (rel.Body ?? "").Trim();
+            if (notes.Length > 1500) notes = notes.Substring(0, 1500) + "...";
+            string msg =
                 Loc.S("Доступна новая версия программы: v", "A new app version is available: v") + rel.Version + "\r\n" +
                 Loc.S("Установлена версия: v", "Installed version: v") + AppInfo.Version + "\r\n\r\n" +
+                (notes.Length > 0 ? Loc.S("Что нового в v", "What's new in v") + rel.Version + ":\r\n" + notes + "\r\n\r\n" : "") +
                 Loc.S("Действительно обновить программу с версии ", "Update the app from version ") + AppInfo.Version + Loc.S(" до ", " to ") + rel.Version + "?\r\n\r\n" +
-                Loc.S("Будут скачаны только файлы программы (движки не затрагиваются), затем программа перезапустится.", "Only the app files will be downloaded (the engines are not touched), then the app will restart."),
+                Loc.S("Будут скачаны только файлы программы (движки не затрагиваются), затем программа перезапустится.", "Only the app files will be downloaded (the engines are not touched), then the app will restart.");
+            var res = MessageBox.Show(this, msg,
                 Loc.S("Обновление программы", "App update"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (res != DialogResult.Yes) return;
             RunProgramUpdate(rel);
@@ -103,8 +107,10 @@ namespace PirateParrot.App
                     SetStatus(Loc.S("Ошибка обновления", "Update error"));
                     return;
                 }
+                try { File.WriteAllText(AppPaths.UpdatePendingFile, AppInfo.Version + "|" + rel.Version); } catch { }
                 if (!AppUpdater.LaunchSilentUpdate(file, AppPaths.AppDir))
                 {
+                    try { File.Delete(AppPaths.UpdatePendingFile); } catch { }
                     WriteLog(Loc.S("Не удалось запустить установщик обновления (возможно, отклонён запрос прав администратора).", "Failed to start the update installer (the administrator permission prompt may have been declined)."), "Red");
                     SetStatus(Loc.S("Ошибка обновления", "Update error"));
                     return;
@@ -119,6 +125,7 @@ namespace PirateParrot.App
 
         private void InitLogic()
         {
+            ReportLastUpdate();
             ytdlp = new YtDlpHelper(AppPaths.YtDlp, t => WriteLog(t), SetStatus, UpdateProgress, () => cancelRequested);
             var savedPath = Settings.LoadSavePath();
             if (savedPath != null) folderBox.Text = savedPath;
@@ -595,6 +602,50 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
                     ApplyTheme(originalDark);
                 }
             }
+        }
+
+        private void ReportLastUpdate()
+        {
+            try
+            {
+                if (!File.Exists(AppPaths.UpdatePendingFile))
+                {
+                    if (File.Exists(AppPaths.UpdateResultFile)) File.Delete(AppPaths.UpdateResultFile);
+                    return;
+                }
+                string pending = File.ReadAllText(AppPaths.UpdatePendingFile).Trim();
+                File.Delete(AppPaths.UpdatePendingFile);
+                string oldVer = "", newVer = "";
+                var parts = pending.Split('|');
+                if (parts.Length >= 2) { oldVer = parts[0]; newVer = parts[1]; }
+                string result = null;
+                if (File.Exists(AppPaths.UpdateResultFile))
+                {
+                    result = File.ReadAllText(AppPaths.UpdateResultFile).Trim();
+                    File.Delete(AppPaths.UpdateResultFile);
+                }
+                bool ok;
+                string reason = null;
+                if (result != null)
+                {
+                    ok = result == "ok";
+                    if (!ok) reason = result.StartsWith("fail|") ? result.Substring(5) : Loc.S("неизвестная ошибка", "unknown error");
+                }
+                else
+                {
+                    ok = AppInfo.Version == newVer;
+                    if (!ok) reason = Loc.S("установщик обновления не завершил работу", "the update installer did not finish");
+                }
+                if (ok && AppInfo.Version != newVer)
+                {
+                    ok = false;
+                    reason = Loc.S("после установки версия не изменилась", "the version did not change after installation");
+                }
+                string fromTo = Loc.S("Обновление с версии v", "Update from version v") + oldVer + Loc.S(" на версию v", " to v") + newVer;
+                if (ok) WriteLogBig(fromTo + Loc.S(" завершено успешно.", " completed successfully."), "Green");
+                else WriteLogBig(fromTo + Loc.S(" не удалось: ", " failed: ") + reason + ".", "Red");
+            }
+            catch { }
         }
 
         private void LogFolderSelected(string dir)

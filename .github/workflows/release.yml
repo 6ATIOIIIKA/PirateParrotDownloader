@@ -138,14 +138,34 @@ jobs:
             if ($s) { Copy-Item $s.FullName release/PirateParrotDownloader-Setup.exe -Force; Write-Host "Using signed installer" }
           }
 
+      - name: Prepare release notes from CHANGELOG
+        shell: pwsh
+        env:
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          $notes = ""
+          if (Test-Path CHANGELOG.md) {
+            $lines = Get-Content CHANGELOG.md -Encoding UTF8
+            $in = $false
+            $pat = "^##\s+v?" + [regex]::Escape($env:VER) + "\s*$"
+            foreach ($l in $lines) {
+              if ($l -match $pat) { $in = $true; continue }
+              if ($in -and $l -match "^##\s") { break }
+              if ($in) { $notes += $l + "`n" }
+            }
+          }
+          New-Item -ItemType Directory -Force release | Out-Null
+          Set-Content -Path release/notes.md -Value $notes.Trim() -Encoding UTF8
+          Write-Host "Release notes length: $($notes.Length)"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}
           name: v${{ steps.ver.outputs.version }}
+          body_path: release/notes.md
           files: |
             release/PirateParrotDownloader-Setup.exe
             release/PirateParrotDownloader-Setup-light.exe
-          generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

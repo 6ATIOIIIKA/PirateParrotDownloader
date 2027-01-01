@@ -64,7 +64,15 @@ namespace PirateParrot.Installer
                         if (string.IsNullOrEmpty(e.Name)) continue;
                         string dest = Path.Combine(target, e.FullName.Replace('/', Path.DirectorySeparatorChar));
                         Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                        e.ExtractToFile(dest, true);
+                        for (int attempt = 0; ; attempt++)
+                        {
+                            try { e.ExtractToFile(dest, true); break; }
+                            catch (IOException) when (attempt < 12)
+                            {
+                                // файл может быть ещё занят закрывающимся приложением — ждём и пробуем ещё раз
+                                System.Threading.Thread.Sleep(500);
+                            }
+                        }
                         int pct = 5 + (int)(75.0 * i / Math.Max(1, total));
                         report?.Invoke(pct, "Распаковка: " + e.Name);
                     }
