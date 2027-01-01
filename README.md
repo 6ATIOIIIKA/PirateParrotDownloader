@@ -31,8 +31,18 @@
 
 - **Режим 1** — скачать видео целиком (MP4, лучшее качество).
 - **Режим 2** — скачать и нарезать на равные части.
-- **Режим 3** — скачать только звук (MP3), с возможностью вырезать фрагмент.
+- **Режим 3** — скачать только звук (MP3), с галочкой «Вырезать только фрагмент (по таймкоду)».
 - **Режим 4** — скачать фрагмент видео по таймкоду.
+
+### Таймкоды (режимы 3 и 4)
+
+Формат ввода выбирается в настройках (⚙):
+
+- **Начало + Длительность** — задаётся старт и длина отрезка, время окончания считается автоматически;
+- **От и До** — задаётся начало и конец, длительность фрагмента считается автоматически.
+
+`00:00:00` в поле «Конец (До)» или «Длительность» — до конца видео.
+Кнопка «Узнать длительность» показывает длину видео — удобно для выбора таймкодов.
 
 Удобства в главном окне:
 
@@ -43,9 +53,7 @@
 В окне **настроек (⚙)**:
 
 - **тема оформления** — светлая или тёмная;
-- **формат ввода таймкодов** для режимов 3 и 4:
-  - **Начало + Длительность** — задаётся старт и длина отрезка, время окончания считается автоматически;
-  - **От и До** — задаётся начало и конец, длительность фрагмента считается автоматически;
+- **формат ввода таймкодов** для режимов 3 и 4 — «Начало + Длительность» или «От и До» (подробнее — в разделе «Таймкоды (режимы 3 и 4)»);
 - **язык интерфейса** — русский или английский;
 - **«Проверять обновления пакетов при запуске»** — при запуске проверяет и обновляет yt-dlp (`yt-dlp -U`). Если снять галочку, запуск будет быстрее, но yt-dlp автоматически обновляться не будет;
 - **«Автообновление программы при запуске»** — проверка новых версий самой программы на GitHub (см. ниже).
@@ -133,8 +141,18 @@ Both links always point to the latest release. The version number updates automa
 
 - **Mode 1** — download the full video (MP4, best quality).
 - **Mode 2** — download and split into equal parts.
-- **Mode 3** — download audio only (MP3), with an option to cut a fragment.
+- **Mode 3** — download audio only (MP3), with the «Cut only a fragment (by timecode)» checkbox.
 - **Mode 4** — download a video fragment by timecode.
+
+### Timecodes (modes 3 and 4)
+
+The input format is selected in settings (⚙):
+
+- **Start + Duration** — you set the start and the length of the fragment; the end time is calculated automatically;
+- **From and To** — you set the start and the end; the fragment duration is calculated automatically.
+
+`00:00:00` in the «End (To)» or «Duration» field — until the end of the video.
+The «Get duration» button shows the video length — handy for picking timecodes.
 
 Conveniences in the main window:
 
@@ -145,9 +163,7 @@ Conveniences in the main window:
 In the **settings (⚙)** window:
 
 - **theme** — light or dark;
-- **timecode input format** for modes 3 and 4:
-  - **Start + Duration** — you set the start and the length of the fragment; the end time is calculated automatically;
-  - **From and To** — you set the start and the end; the fragment duration is calculated automatically;
+- **timecode input format** for modes 3 and 4 — «Start + Duration» or «From and To» (see the "Timecodes (modes 3 and 4)" section above);
 - **interface language** — Russian or English;
 - **"Check for package updates at startup"** — checks and updates yt-dlp at startup (`yt-dlp -U`). If unchecked, startup is faster, but yt-dlp won't update automatically;
 - **"Auto-update the app at startup"** — checks GitHub for new versions of the app itself (see below).
