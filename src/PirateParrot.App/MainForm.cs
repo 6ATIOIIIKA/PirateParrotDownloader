@@ -11,6 +11,7 @@ namespace PirateParrot.App
     public class MainForm : Form
     {
         private RoundCard groupMode, groupIO, groupParams;
+        private TableLayoutPanel tableMode;
         private RadioButton radioMode1, radioMode2, radioMode3, radioMode4;
         private TextBox urlBox, folderBox;
         private InputField urlField, folderField;
@@ -27,6 +28,12 @@ namespace PirateParrot.App
         private CheckBox chkAudioCut;
         private Panel panelMode1, panelMode2, panelMode3, panelMode4, panelAudioCut;
         private RichTextBox logBox;
+        private CrtStatusLamp statusLamp;
+        private CrtOverlay crtOverlay;
+        private int lastJitterPhase = -1;
+        private int lampPhase;
+        private CrtStatusState statusState = CrtStatusState.Ready;
+        private System.Windows.Forms.Timer crtTimer;
         private RoundProgress progressBar;
         private TimeBox segTime, startTime, durTime, audioStartTime, audioDurTime;
         private bool dark;
@@ -50,11 +57,14 @@ namespace PirateParrot.App
             Font = new Font("Segoe UI", 9f);
             BackColor = Color.FromArgb(245, 245, 245);
             Padding = new Padding(12);
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
             BuildUi();
             UpdateModePanels();
+            CrtTheme.Load();
             ApplyTheme(Settings.LoadTheme());
             InitLogic();
             Shown += delegate { if (Settings.LoadProgramAutoupdate()) CheckProgramUpdate(); };
+            Shown += delegate { if (CrtTheme.Enabled) { EnsureOverlay(); SyncOverlay(); } };
         }
 
         private void CheckProgramUpdate()
@@ -177,7 +187,7 @@ namespace PirateParrot.App
         {
             groupMode = new RoundCard { Text = Loc.S("Режим", "Mode"), Location = new Point(12, 12), Size = new Size(960, 60), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupMode);
-            var tableMode = new TableLayoutPanel { Location = new Point(10, 22), Size = new Size(940, 34), ColumnCount = 2, RowCount = 1, BackColor = Color.White, Margin = new Padding(0), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            tableMode = new TableLayoutPanel { Location = new Point(10, 22), Size = new Size(940, 34), ColumnCount = 2, RowCount = 1, BackColor = Color.White, Margin = new Padding(0), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             tableMode.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             tableMode.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
@@ -194,25 +204,26 @@ namespace PirateParrot.App
             tableMode.Controls.Add(flowMode, 0, 0);
             tableMode.Controls.Add(btnSettings, 1, 0);
             groupMode.Controls.Add(tableMode);
+            groupMode.SizeChanged += delegate { LayoutModeTable(); };
 
             groupIO = new RoundCard { Text = Loc.S("Источник и папка сохранения", "Source and save folder"), Location = new Point(12, 82), Size = new Size(960, 100), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             Controls.Add(groupIO);
 
             // Единая сетка: подпись | поле | кнопка. Оба поля начинаются от одной вертикальной линии.
             var gridIO = new TableLayoutPanel { Location = new Point(11, 26), Size = new Size(934, 62), ColumnCount = 3, RowCount = 2, Margin = new Padding(0), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
-            gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105f));
+            gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 122f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             gridIO.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108f));
             gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 30f));
             gridIO.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
             groupIO.Controls.Add(gridIO);
 
-            lblUrl = new Label { Text = Loc.S("Ссылка:", "URL:"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
-            lblFolder = new Label { Text = Loc.S("Сохранять в:", "Save to:"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
+            lblUrl = new CrtLabel { Tag = "hint140", Text = Loc.S("Ссылка:", "URL:"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
+            lblFolder = new CrtLabel { Tag = "hint140", Text = Loc.S("Сохранять в:", "Save to:"), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0) };
             gridIO.Controls.Add(lblUrl, 0, 0);
             gridIO.Controls.Add(lblFolder, 0, 1);
 
-            urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 8, 4), Radius = 4 };
+            urlField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 3, 8, 3), Radius = 4 };
             urlBox = urlField.Box;
             btnPaste = new RoundButton { Text = Loc.S("📋 Вставить", "📋 Paste"), Size = new Size(74, 21), Radius = 5, Font = new Font("Segoe UI", 8.5f), TabStop = false };
             btnClearUrl = new RoundButton { Text = "✕", Size = new Size(24, 21), Radius = 5, Font = new Font("Segoe UI", 9f), TabStop = false, Visible = false };
@@ -220,12 +231,12 @@ namespace PirateParrot.App
             urlField.AddInnerButton(btnClearUrl);
             gridIO.Controls.Add(urlField, 1, 0);
 
-            folderField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 6, 8, 2), Radius = 4 };
+            folderField = new InputField { Dock = DockStyle.Fill, Margin = new Padding(0, 4, 8, 4), Radius = 4 };
             folderBox = folderField.Box;
             gridIO.Controls.Add(folderField, 1, 1);
 
-            btnOpenFolder = new RoundButton { Text = Loc.S("📂 Открыть", "📂 Open"), Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 4), Font = new Font("Segoe UI", 8.5f) };
-            btnBrowse = new RoundButton { Text = Loc.S("Обзор...", "Browse..."), Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 2) };
+            btnOpenFolder = new RoundButton { Text = Loc.S("📂 Открыть", "📂 Open"), Dock = DockStyle.Fill, Margin = new Padding(0, 3, 0, 3), Font = new Font("Segoe UI", 8.5f) };
+            btnBrowse = new RoundButton { Text = Loc.S("Обзор...", "Browse..."), Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4) };
             gridIO.Controls.Add(btnOpenFolder, 2, 0);
             gridIO.Controls.Add(btnBrowse, 2, 1);
 
@@ -239,78 +250,81 @@ namespace PirateParrot.App
 
             panelMode1 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode1);
-            lblSeg = new Label { Text = Loc.S("Длина куска:", "Part length:"), Location = new Point(15, 30), Size = new Size(100, 20) };
+            lblSeg = new CrtLabel { Text = Loc.S("Длина куска:", "Part length:"), Location = new Point(15, 30), Size = new Size(100, 20) };
             panelMode1.Controls.Add(lblSeg);
             segTime = NewTimeInput(120, 27);
             segTime.H.Text = "20";
             panelMode1.Controls.Add(segTime.Panel);
-            lblSegHint = new Label { Text = Loc.S("Введи часы, минуты и секунды. По умолчанию 00:20:00 (20 минут).", "Enter hours, minutes and seconds. Default is 00:20:00 (20 minutes)."), Location = new Point(15, 60), Size = new Size(900, 40) };
+            lblSegHint = new CrtLabel { Tag = "hint140", Text = Loc.S("Введи часы, минуты и секунды. По умолчанию 00:20:00 (20 минут).", "Enter hours, minutes and seconds. Default is 00:20:00 (20 minutes)."), Location = new Point(15, 60), Size = new Size(900, 40) };
             panelMode1.Controls.Add(lblSegHint);
 
             panelMode2 = new Panel { Dock = DockStyle.Fill, Visible = true };
             groupParams.Controls.Add(panelMode2);
-            lblMode2Hint = new Label { Text = Loc.S("Скачивание видео целиком без дополнительных параметров.", "The full video is downloaded with no extra parameters."), Location = new Point(15, 30), Size = new Size(900, 40) };
+            lblMode2Hint = new CrtLabel { Tag = "hint140", Text = Loc.S("Скачивание видео целиком без дополнительных параметров.", "The full video is downloaded with no extra parameters."), Location = new Point(15, 30), Size = new Size(900, 40) };
             panelMode2.Controls.Add(lblMode2Hint);
 
             panelMode3 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode3);
-            chkAudioCut = new CheckBox { Text = Loc.S("Вырезать только фрагмент (по таймкоду)", "Cut only a fragment (by timecode)"), Location = new Point(15, 4), Size = new Size(280, 22) };
+            chkAudioCut = new CrtCheckBox { Text = Loc.S("Вырезать только фрагмент (по таймкоду)", "Cut only a fragment (by timecode)"), Location = new Point(15, 4), Size = new Size(280, 22) };
             panelMode3.Controls.Add(chkAudioCut);
-            lblMode3Hint = new Label { Text = Loc.S("Режим 3: скачивание только звука и конвертация в MP3.", "Mode 3: audio only, converted to MP3."), Location = new Point(15, 34), Size = new Size(900, 40) };
+            lblMode3Hint = new CrtLabel { Tag = "hint140", Text = Loc.S("Режим 3: скачивание только звука и конвертация в MP3.", "Mode 3: audio only, converted to MP3."), Location = new Point(15, 34), Size = new Size(900, 40) };
             panelMode3.Controls.Add(lblMode3Hint);
             panelAudioCut = new Panel { Location = new Point(15, 30), Size = new Size(930, 82), Visible = false };
             panelMode3.Controls.Add(panelAudioCut);
-            lblAudioStart = new Label { Text = Loc.S("Начало:", "Start:"), Location = new Point(0, 3), Size = new Size(85, 20) };
+            lblAudioStart = new CrtLabel { Text = Loc.S("Начало:", "Start:"), Location = new Point(0, 3), Size = new Size(85, 20) };
             panelAudioCut.Controls.Add(lblAudioStart);
             audioStartTime = NewTimeInput(85, 0);
             panelAudioCut.Controls.Add(audioStartTime.Panel);
-            lblAudioDur = new Label { Text = Loc.S("Длительность:", "Duration:"), Location = new Point(235, 3), Size = new Size(85, 20) };
+            lblAudioDur = new CrtLabel { Text = Loc.S("Длительность:", "Duration:"), Location = new Point(235, 3), Size = new Size(85, 20) };
             panelAudioCut.Controls.Add(lblAudioDur);
             audioDurTime = NewTimeInput(320, 0);
             panelAudioCut.Controls.Add(audioDurTime.Panel);
-            lblAudioTotalDur = new Label { Text = Loc.S("Длительность видео:", "Video duration:"), Location = new Point(475, 3), Size = new Size(125, 20) };
+            lblAudioTotalDur = new CrtLabel { Text = Loc.S("Длительность видео:", "Video duration:"), Location = new Point(475, 3), Size = new Size(125, 20) };
             panelAudioCut.Controls.Add(lblAudioTotalDur);
-            audioDurationLabel = new Label { Text = "--:--:--", Location = new Point(605, 3), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
+            audioDurationLabel = new CrtLabel { Text = "--:--:--", Location = new Point(605, 3), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
             panelAudioCut.Controls.Add(audioDurationLabel);
             btnAudioGetDur = new RoundButton { Text = Loc.S("Узнать длительность", "Get duration"), Location = new Point(735, 0), Size = new Size(170, 25) };
             panelAudioCut.Controls.Add(btnAudioGetDur);
-            lblAudioEndTimeTitle = new Label { Text = Loc.S("Конец фрагмента:", "Fragment end:"), Location = new Point(85, 28), Size = new Size(155, 20) };
+            lblAudioEndTimeTitle = new CrtLabel { Text = Loc.S("Конец фрагмента:", "Fragment end:"), Location = new Point(85, 28), Size = new Size(155, 20) };
             panelAudioCut.Controls.Add(lblAudioEndTimeTitle);
-            audioEndTimeLabel = new Label { Text = Loc.S("До конца видео", "To end of video"), Location = new Point(245, 28), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            audioEndTimeLabel = new CrtLabel { Text = Loc.S("До конца видео", "To end of video"), Location = new Point(245, 28), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelAudioCut.Controls.Add(audioEndTimeLabel);
-            lblAudioCutHint = new Label { Text = "", Location = new Point(0, 50), Size = new Size(930, 32) };
+            lblAudioCutHint = new CrtLabel { Tag = "hint140", Text = "", Location = new Point(0, 50), Size = new Size(930, 32) };
             panelAudioCut.Controls.Add(lblAudioCutHint);
 
             panelMode4 = new Panel { Dock = DockStyle.Fill, Visible = false };
             groupParams.Controls.Add(panelMode4);
-            lblStart = new Label { Text = Loc.S("Начало:", "Start:"), Location = new Point(15, 9), Size = new Size(85, 20) };
+            lblStart = new CrtLabel { Text = Loc.S("Начало:", "Start:"), Location = new Point(15, 9), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblStart);
             startTime = NewTimeInput(100, 6);
             panelMode4.Controls.Add(startTime.Panel);
-            lblDur = new Label { Text = Loc.S("Длительность:", "Duration:"), Location = new Point(250, 9), Size = new Size(85, 20) };
+            lblDur = new CrtLabel { Text = Loc.S("Длительность:", "Duration:"), Location = new Point(250, 9), Size = new Size(85, 20) };
             panelMode4.Controls.Add(lblDur);
             durTime = NewTimeInput(335, 6);
             panelMode4.Controls.Add(durTime.Panel);
-            lblTotalDur = new Label { Text = Loc.S("Длительность видео:", "Video duration:"), Location = new Point(490, 9), Size = new Size(125, 20) };
+            lblTotalDur = new CrtLabel { Text = Loc.S("Длительность видео:", "Video duration:"), Location = new Point(490, 9), Size = new Size(125, 20) };
             panelMode4.Controls.Add(lblTotalDur);
-            durationLabel = new Label { Text = "--:--:--", Location = new Point(620, 9), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
+            durationLabel = new CrtLabel { Text = "--:--:--", Location = new Point(620, 9), Size = new Size(120, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.Gray };
             panelMode4.Controls.Add(durationLabel);
             btnGetDur = new RoundButton { Text = Loc.S("Узнать длительность", "Get duration"), Location = new Point(750, 5), Size = new Size(170, 27) };
             panelMode4.Controls.Add(btnGetDur);
-            lblEndTimeTitle = new Label { Text = Loc.S("Конец фрагмента:", "Fragment end:"), Location = new Point(100, 36), Size = new Size(155, 20) };
+            lblEndTimeTitle = new CrtLabel { Text = Loc.S("Конец фрагмента:", "Fragment end:"), Location = new Point(100, 36), Size = new Size(155, 20) };
             panelMode4.Controls.Add(lblEndTimeTitle);
-            endTimeLabel = new Label { Text = Loc.S("До конца видео", "To end of video"), Location = new Point(260, 36), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
+            endTimeLabel = new CrtLabel { Text = Loc.S("До конца видео", "To end of video"), Location = new Point(260, 36), Size = new Size(140, 20), Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = Color.DimGray };
             panelMode4.Controls.Add(endTimeLabel);
-            lblMode4Hint = new Label { Text = "", Location = new Point(15, 62), Size = new Size(930, 44) };
+            lblMode4Hint = new CrtLabel { Tag = "hint140", Text = "", Location = new Point(15, 62), Size = new Size(930, 44) };
             panelMode4.Controls.Add(lblMode4Hint);
 
             progressBar = new RoundProgress { Location = new Point(12, 342), Size = new Size(960, 22), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Minimum = 0, Maximum = 100 };
             Controls.Add(progressBar);
 
-            statusLabel = new Label { Text = Loc.S("Готов к работе.", "Ready."), Location = new Point(12, 370), Size = new Size(960, 20), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.DimGray };
+            statusLabel = new CrtLabel { Text = Loc.S("Готов к работе.", "Ready."), Location = new Point(12, 370), Size = new Size(960, 20), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.DimGray };
             Controls.Add(statusLabel);
 
-            logBox = new RichTextBox { Location = new Point(12, 404), Size = new Size(960, 204), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Consolas", 9f), ReadOnly = true, BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+            statusLamp = new CrtStatusLamp { Text = Loc.S("Готов к работе.", "Ready."), Location = new Point(12, 368), Size = new Size(960, 22), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Visible = false };
+            Controls.Add(statusLamp);
+
+            logBox = new CrtLogBox { Location = new Point(12, 404), Size = new Size(960, 204), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, Font = new Font("Consolas", 9f), ReadOnly = true, BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
             Controls.Add(logBox);
 
             btnStart = new RoundButton { Text = Loc.S("Старт", "Start"), Location = new Point(12, 625), Size = new Size(200, 40), Anchor = AnchorStyles.Bottom | AnchorStyles.Left, Font = new Font("Segoe UI", 10f, FontStyle.Bold) };
@@ -445,9 +459,15 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
             btnDonate.Click += delegate { using (var d = new DonateForm()) d.ShowDialog(this); };
         }
 
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            WindowChrome.Apply(this);
+        }
+
         private RadioButton MakeModeRadio(string text, bool isChecked)
         {
-            return new RadioButton { Text = text, AutoSize = true, Checked = isChecked, Margin = new Padding(0, 0, 16, 0) };
+            return new CrtRadioButton { Text = text, AutoSize = true, Checked = isChecked, Margin = new Padding(0, 0, 16, 0), Tag = "mode" };
         }
 
         private class TimeBox
@@ -460,9 +480,9 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
         {
             var panel = new Panel { Location = new Point(x, y), Size = new Size(140, 25) };
             var h = MakeTimeBox(); h.Location = new Point(0, 0);
-            var l1 = new Label { Text = ":", Location = new Point(30, 2), Size = new Size(10, 20), TextAlign = ContentAlignment.MiddleCenter };
+            var l1 = new CrtLabel { Text = ":", Location = new Point(30, 2), Size = new Size(10, 20), TextAlign = ContentAlignment.MiddleCenter };
             var m = MakeTimeBox(); m.Location = new Point(40, 0);
-            var l2 = new Label { Text = ":", Location = new Point(70, 2), Size = new Size(10, 20), TextAlign = ContentAlignment.MiddleCenter };
+            var l2 = new CrtLabel { Text = ":", Location = new Point(70, 2), Size = new Size(10, 20), TextAlign = ContentAlignment.MiddleCenter };
             var s = MakeTimeBox(); s.Location = new Point(80, 0);
             panel.Controls.Add(h);
             panel.Controls.Add(l1);
@@ -591,6 +611,7 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
                     Settings.SaveTheme(sf.ResultDark);
                     Settings.SaveCheckUpdates(sf.ResultCheckUpdates);
                     Settings.SaveProgramAutoupdate(sf.ResultAutoUpdate);
+                    CrtTheme.Save();
                     ApplyTheme(sf.ResultDark);
                     ApplyTimeModeLabels();
                     if (sf.ResultEnglish != Loc.English)
@@ -605,6 +626,7 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
                 }
                 else
                 {
+                    CrtTheme.Load();
                     ApplyTheme(originalDark);
                 }
             }
@@ -772,6 +794,14 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
 
         private Color LogColor(string name)
         {
+            if (CrtTheme.Enabled)
+            {
+                if (name == "Red" || name == "DarkRed" || name == "Crimson") return CrtTheme.Error;
+                if (name == "Green" || name == "DarkGreen" || name == "LimeGreen") return CrtTheme.Success;
+                if (name == "DarkYellow" || name == "Goldenrod" || name == "Orange" || name == "Gold") return CrtTheme.Warning;
+                if (name == "Gray" || name == "DimGray") return CrtTheme.Muted;
+                return CrtTheme.Text;
+            }
             if (ThemePalette.Dark)
             {
                 if (name == "Black") return Color.LightGray;
@@ -844,8 +874,15 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
         private void SetStatus(string text)
         {
             if (statusLabel == null || statusLabel.IsDisposed) return;
-            if (statusLabel.InvokeRequired) statusLabel.BeginInvoke((Action)delegate { statusLabel.Text = text; });
-            else statusLabel.Text = text;
+            if (statusLabel.InvokeRequired) { statusLabel.BeginInvoke((Action)delegate { SetStatus(text); }); return; }
+            statusLabel.Text = text;
+            statusState = CrtFx.DetectState(text);
+            if (statusLamp != null && !statusLamp.IsDisposed)
+            {
+                statusLamp.Text = text;
+                statusLamp.State = statusState;
+                statusLamp.Invalidate();
+            }
         }
 
         // ---------- Длительность ----------
@@ -1146,73 +1183,192 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
 
         private static Color C(string hex) { return ColorTranslator.FromHtml(hex); }
 
+        /// <summary>Строка «Режим»: в стиле блоков 2 правая кнопка отодвигается от срезанного угла карточки.</summary>
+        private void LayoutModeTable()
+        {
+            if (groupMode == null || tableMode == null) return;
+            int rightGap = (CrtTheme.Enabled && CrtTheme.AltCards) ? 46 : 10;
+            tableMode.SetBounds(10, 22, Math.Max(120, groupMode.Width - 10 - rightGap), 34);
+        }
+
         private void ApplyTheme(bool isDark)
         {
             dark = isDark;
-            string pBg, pCard, pBorder, pText, pMuted, pInputBg, pLogBg, pBtnFill, pBtnBorder, pBtnHover, pBtnPressed, pAccent, pAccentHover, pAccentPressed, pAccentText;
-            if (isDark)
+            bool crt = CrtTheme.Enabled;
+            Color bg, cardCol, border, text, muted, inputBg, logBg, btnFill, btnBorder, btnHover, btnPressed, accent, accentHover, accentPressed, accentText;
+            Color donateFill, donateBorder, donateText, donateHover, donatePressed;
+
+            if (crt)
             {
-                pBg = "#0F1419"; pCard = "#1A2129"; pBorder = "#2A343D"; pText = "#E6EDF3"; pMuted = "#8B98A5";
-                pInputBg = "#222B34"; pLogBg = "#12181E";
-                pBtnFill = "#232C35"; pBtnBorder = "#33404B"; pBtnHover = "#2C3742"; pBtnPressed = "#1B232B";
-                pAccent = "#12B27E"; pAccentHover = "#3ED39F"; pAccentPressed = "#0C8A61"; pAccentText = "#FFFFFF";
+                CrtTheme.Rebuild();
+                bg = CrtTheme.Bg; cardCol = CrtTheme.Card; border = CrtTheme.CardBorder; text = CrtTheme.Text; muted = CrtTheme.Muted;
+                inputBg = CrtTheme.InputBg; logBg = CrtTheme.LogBg;
+                btnFill = UiDraw.Mix(CrtTheme.Card, CrtTheme.Accent, 0.06f);
+                btnBorder = CrtTheme.CardBorder;
+                btnHover = UiDraw.Mix(CrtTheme.Card, CrtTheme.Accent, 0.18f);
+                btnPressed = UiDraw.Darken(CrtTheme.Card, 0.25f);
+                accent = CrtTheme.Accent; accentHover = CrtTheme.AccentHover;
+                accentPressed = CrtTheme.AccentPressed; accentText = CrtTheme.AccentText;
+                donateFill = UiDraw.Mix(CrtTheme.Card, CrtTheme.Warning, 0.22f);
+                donateBorder = UiDraw.Mix(CrtTheme.Card, CrtTheme.Warning, 0.55f);
+                donateText = CrtTheme.Warning;
+                donateHover = UiDraw.Mix(CrtTheme.Card, CrtTheme.Warning, 0.34f);
+                donatePressed = UiDraw.Mix(CrtTheme.Card, CrtTheme.Warning, 0.12f);
+            }
+            else if (isDark)
+            {
+                bg = C("#0F1419"); cardCol = C("#1A2129"); border = C("#2A343D"); text = C("#E6EDF3"); muted = C("#8B98A5");
+                inputBg = C("#222B34"); logBg = C("#12181E");
+                btnFill = C("#232C35"); btnBorder = C("#33404B"); btnHover = C("#2C3742"); btnPressed = C("#1B232B");
+                accent = C("#12B27E"); accentHover = C("#3ED39F"); accentPressed = C("#0C8A61"); accentText = C("#FFFFFF");
+                donateFill = C("#E3AD2A"); donateBorder = C("#E3AD2A"); donateText = C("#2A1E00");
+                donateHover = C("#EDBE48"); donatePressed = C("#CE9A1E");
             }
             else
             {
-                pBg = "#F4F6F8"; pCard = "#FFFFFF"; pBorder = "#E4E8EC"; pText = "#1F2A33"; pMuted = "#6B7885";
-                pInputBg = "#F7F9FA"; pLogBg = "#FFFFFF";
-                pBtnFill = "#EDF1F4"; pBtnBorder = "#D9E0E6"; pBtnHover = "#E2E9EE"; pBtnPressed = "#D3DDE4";
-                pAccent = "#0FA86A"; pAccentHover = "#22C786"; pAccentPressed = "#0A8A57"; pAccentText = "#FFFFFF";
+                bg = C("#F4F6F8"); cardCol = C("#FFFFFF"); border = C("#E4E8EC"); text = C("#1F2A33"); muted = C("#6B7885");
+                inputBg = C("#F7F9FA"); logBg = C("#FFFFFF");
+                btnFill = C("#EDF1F4"); btnBorder = C("#D9E0E6"); btnHover = C("#E2E9EE"); btnPressed = C("#D3DDE4");
+                accent = C("#0FA86A"); accentHover = C("#22C786"); accentPressed = C("#0A8A57"); accentText = C("#FFFFFF");
+                donateFill = C("#E3AD2A"); donateBorder = C("#E3AD2A"); donateText = C("#2A1E00");
+                donateHover = C("#EDBE48"); donatePressed = C("#CE9A1E");
             }
 
             ThemePalette.Dark = isDark;
-            ThemePalette.Bg = C(pBg);
-            ThemePalette.Card = C(pCard);
-            ThemePalette.CardBorder = C(pBorder);
-            ThemePalette.Text = C(pText);
-            ThemePalette.Muted = C(pMuted);
-            ThemePalette.InputBack = C(pInputBg);
-            ThemePalette.LogBg = C(pLogBg);
-            ThemePalette.Accent = C(pAccent);
-            ThemePalette.AccentHover = C(pAccentHover);
+            ThemePalette.Bg = bg;
+            ThemePalette.Card = cardCol;
+            ThemePalette.CardBorder = border;
+            ThemePalette.Text = text;
+            ThemePalette.Muted = muted;
+            ThemePalette.InputBack = inputBg;
+            ThemePalette.LogBg = logBg;
+            ThemePalette.Accent = accent;
+            ThemePalette.AccentHover = accentHover;
 
-            Color accent = C(pAccent), accentHover = C(pAccentHover), accentPressed = C(pAccentPressed), accentText = C(pAccentText);
-            Color cardCol = C(pCard);
-
-            _styleCard = cardCol; _styleBorder = C(pBorder); _styleMuted = C(pMuted);
-            _styleInputBg = C(pInputBg); _styleLogBg = C(pLogBg); _styleText = C(pText);
-            _styleBtnFill = C(pBtnFill); _styleBtnBorder = C(pBtnBorder);
-            _styleBtnHover = C(pBtnHover); _styleBtnPressed = C(pBtnPressed);
+            _styleCard = cardCol; _styleBorder = border; _styleMuted = muted;
+            _styleInputBg = inputBg; _styleLogBg = logBg; _styleText = text;
+            _styleBtnFill = btnFill; _styleBtnBorder = btnBorder;
+            _styleBtnHover = btnHover; _styleBtnPressed = btnPressed;
             _styleAccent = accent; _styleAccentHover = accentHover;
 
-            BackColor = C(pBg);
-            StyleNode(this, C(pBg));
+            BackColor = bg;
+            WindowChrome.Apply(this);
+            if (logBox != null && !logBox.IsDisposed)
+            {
+                logBox.BorderStyle = crt ? BorderStyle.None : BorderStyle.FixedSingle;
+                logBox.Invalidate();
+            }
+            StyleNode(this, bg);
+            LayoutModeTable();
 
             btnStart.FillColor = accent;
             btnStart.BorderColor = accent;
             btnStart.TextColor = accentText;
             btnStart.HoverFill = accentHover;
             btnStart.PressedFill = accentPressed;
-            btnStart.BackColor = C(pBg);
+            btnStart.BackColor = bg;
             btnStart.Invalidate();
 
-            btnHelp.FillColor = C(pBtnFill);
-            btnHelp.BorderColor = C(pBtnBorder);
-            btnHelp.TextColor = C(pMuted);
-            btnHelp.HoverFill = C(pBtnHover);
-            btnHelp.PressedFill = C(pBtnPressed);
-            btnHelp.BackColor = C(pBg);
+            btnHelp.FillColor = btnFill;
+            btnHelp.BorderColor = btnBorder;
+            btnHelp.TextColor = muted;
+            btnHelp.HoverFill = btnHover;
+            btnHelp.PressedFill = btnPressed;
+            btnHelp.BackColor = bg;
             btnHelp.Invalidate();
 
-            btnDonate.FillColor = C("#E3AD2A");
-            btnDonate.BorderColor = C("#E3AD2A");
-            btnDonate.TextColor = C("#2A1E00");
-            btnDonate.HoverFill = C("#EDBE48");
-            btnDonate.PressedFill = C("#CE9A1E");
-            btnDonate.BackColor = C(pBg);
+            btnDonate.FillColor = donateFill;
+            btnDonate.BorderColor = donateBorder;
+            btnDonate.TextColor = donateText;
+            btnDonate.HoverFill = donateHover;
+            btnDonate.PressedFill = donatePressed;
+            btnDonate.BackColor = bg;
             btnDonate.Invalidate();
 
+            ApplyFontsTo(this, crt);
+            // подписи «Ссылка:» и «Сохранять в:» — один кегль: моно-шрифт подгоняется под ширину текста, иначе короткая подпись крупнее длинной
+            if (lblUrl != null && lblFolder != null && !lblUrl.IsDisposed && !lblFolder.IsDisposed && lblUrl.Font != null)
+                lblFolder.Font = lblUrl.Font;
+            if (logBox != null && !logBox.IsDisposed) logBox.Font = crt ? CrtTheme.LogFont(9f) : new Font("Consolas", 9f);
+
+            if (statusLamp != null && !statusLamp.IsDisposed)
+            {
+                statusLamp.BackColor = bg;
+                statusLamp.State = statusState;
+                statusLamp.Visible = crt;
+                statusLamp.Invalidate();
+            }
+            if (statusLabel != null && !statusLabel.IsDisposed) statusLabel.Visible = !crt;
+
+            if (crt) { EnsureOverlay(); SyncOverlay(); } else HideOverlay();
+
+            UpdateCrtTimer();
             Invalidate(true);
+        }
+
+        private void EnsureOverlay()
+        {
+            if (!CrtTheme.Enabled || !IsHandleCreated) return;
+            if (crtOverlay == null || crtOverlay.IsDisposed)
+            {
+                crtOverlay = new CrtOverlay { Owner = this };
+                crtOverlay.Show(this);
+                LocationChanged += delegate { SyncOverlay(); };
+                Resize += delegate { SyncOverlay(); };
+                // модальные окна (настройки, справка) не снимают CRT-оверлей: яркость главного окна не прыгает
+                Application.LeaveThreadModal += delegate { if (CrtTheme.Enabled) { EnsureOverlay(); SyncOverlay(); } };
+                FormClosed += delegate { try { if (crtOverlay != null && !crtOverlay.IsDisposed) crtOverlay.Close(); } catch { } };
+            }
+            if (!crtOverlay.Visible) crtOverlay.Show(this);
+        }
+
+        private void HideOverlay()
+        {
+            if (crtOverlay != null && !crtOverlay.IsDisposed && crtOverlay.Visible) crtOverlay.Hide();
+        }
+
+        private void SyncOverlay()
+        {
+            if (!CrtTheme.Enabled) return;
+            if (crtOverlay == null || crtOverlay.IsDisposed || !crtOverlay.Visible) return;
+            if (WindowState == FormWindowState.Minimized || !Visible) return;
+            crtOverlay.Sync(RectangleToScreen(ClientRectangle));
+        }
+
+        private void InvalidateCards()
+        {
+            foreach (Control c in Controls)
+            {
+                if (c is RoundCard rc && rc.Visible)
+                    rc.Invalidate(new Rectangle(8, 0, Math.Min(Math.Max(1, rc.Width - 8), 460), 20));
+            }
+        }
+
+        private void UpdateCrtTimer()
+        {
+            if (crtTimer == null)
+            {
+                crtTimer = new System.Windows.Forms.Timer();
+                crtTimer.Interval = 80;
+                crtTimer.Tick += delegate
+                {
+                    if (!CrtTheme.Enabled || WindowState == FormWindowState.Minimized || !Visible) return;
+                    SyncOverlay();
+                    if ((lampPhase++ & 1) == 0 && statusLamp != null && statusLamp.Visible) statusLamp.Invalidate();
+                    if (CrtTheme.Jitter > 0)
+                    {
+                        int jp = Environment.TickCount / Math.Max(120, CrtTheme.JitterMs);
+                        if (jp != lastJitterPhase) { lastJitterPhase = jp; InvalidateCards(); }
+                    }
+                };
+            }
+            crtTimer.Interval = CrtTheme.SweepTravelMs <= 400 ? 40 : (CrtTheme.SweepTravelMs <= 1500 ? 60 : 80);
+            if (CrtTheme.Enabled) crtTimer.Start(); else crtTimer.Stop();
+        }
+
+        private void ApplyFontsTo(Control root, bool crt)
+        {
+            CrtTheme.ApplyFonts(root, crt);
         }
 
         private Color _styleCard, _styleBorder, _styleMuted, _styleInputBg, _styleLogBg, _styleText;
@@ -1224,9 +1380,13 @@ Telegram: @Ruslan_6ATIOIIIKA" : @"СПРАВКА ПО 4 РЕЖИМАМ РАБО�
             {
                 if (child is RoundCard rc)
                 {
-                    rc.CardColor = _styleCard; rc.BorderColor = _styleBorder; rc.TitleColor = _styleMuted; rc.BackColor = _styleCard;
+                    rc.CardColor = _styleCard; rc.BorderColor = _styleBorder; rc.TitleColor = CrtTheme.Enabled ? _styleAccent : _styleMuted; rc.BackColor = _styleCard;
                     rc.Invalidate();
                     StyleNode(rc, _styleCard);
+                }
+                else if (child is CrtStatusLamp sl)
+                {
+                    sl.BackColor = vbg; sl.Invalidate();
                 }
                 else if (child is RoundProgress rp)
                 {
