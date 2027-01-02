@@ -52,11 +52,32 @@
 
 В окне **настроек (⚙)**:
 
-- **тема оформления** — светлая или тёмная;
+- **тема оформления** — светлая, тёмная или **CRT** (кинескоп);
 - **формат ввода таймкодов** для режимов 3 и 4 — «Начало + Длительность» или «От и До» (подробнее — в разделе «Таймкоды (режимы 3 и 4)»);
 - **язык интерфейса** — русский или английский;
 - **«Проверять обновления пакетов при запуске»** — при запуске проверяет и обновляет yt-dlp (`yt-dlp -U`). Если снять галочку, запуск будет быстрее, но yt-dlp автоматически обновляться не будет;
-- **«Автообновление программы при запуске»** — проверка новых версий самой программы на GitHub (см. ниже).
+- **«Автообновление программы при запуске»** — проверка новых версий самой программы на GitHub (см. ниже);
+- **CRT-тема** — оформление под ЭЛТ-терминал (подробнее — в разделе «Темы оформления и CRT-режим»).
+
+## Темы оформления и CRT-режим
+
+В программе три режима оформления: **светлая**, **тёмная** и **«Механикус»** (CRT-кинескоп). Тема выбирается радиокнопкой в блоке «Оформление» настроек (⚙) и сохраняется между запусками. Параметры кинескопа показываются только при выбранной теме «Механикус»: под блоком оформления появляется кнопка «Настройки темы», которая плавно разворачивает и сворачивает отдельный блок с настройками; при выборе светлой или тёмной темы и кнопка, и блок скрыты.
+
+Окно справки оформлено в стиле темы и разбито на такие же блоки-карточки, как в главном окне: текст режется по пустым строкам, первая строка абзаца становится заголовком блока.
+
+CRT-режим оформляет окно под терминал с электронно-лучевой трубкой: чекбоксы, радиокнопки (включая выбор режима), выпадающие списки (собственный контрол со своим окном списка — без белого мигания при наведении и без рывков прокрутки настроек), текстовые поля, числовые поля со стрелками и рамка окна логов рисуются в цвете темы — без системных белых квадратов, списков и рамок; полосы прокрутки в настройках подкрашиваются под тему; системная шапка окна (иконка, название, версия) и рамка окна подкрашиваются под тему через DWM в главном окне, настройках и справке;
+
+- монохромная схема с одним основным цветом фосфора: готовые пресеты **Phosphor Green, Amber, Cyan, Ice/White, Magenta, Blue, Red, Mono Gray, Красный терминал** или **свой цвет** (кнопка «Цвет...» или HEX-поле) — все производные оттенки (фон, карточки, рамки, текст, логи, скан-линии, бегущая полоса, виньетка, индикатор статуса) считаются автоматически;
+- ручная подстройка ключевых оттенков (акцент, фон, текст, рамка) — галочка «Ручная подстройка оттенков»; рядом с каждым HEX-полем есть кнопка «…», открывающая такой же выбор цвета, как у схемы (полный диалог с палитрой); при снятой галочке строки ручной подстройки и кнопки палитр скрываются;
+- моноширинный терминальный шрифт (IBM Plex Mono / JetBrains Mono / Consolas / Courier New — что найдётся в системе) для всего интерфейса и логов;
+- заголовки с разрядкой и свечением, тёмные блоки с тонкой светящейся рамкой, плоские кнопки и поля без глянца; галочка «Альтернативный стиль» включает блоки со срезанным углом 22 px, красной скобкой-углом, заголовком с голубой тенью (cyan +2 px / тёмно-красный -2 px) и линией под шапкой, а окно карточки обрезается по срезу, чтобы подложки не вылезали;
+- галочка «Размеры и шрифты текста» открывает строки настройки текста: ползунок и поле ввода процента (60–200%) для заголовков, основного текста, подсказок, терминала и пунктов режима, а также выпадающие списки шрифтов для заголовков, подсказок, терминала и пунктов режима; окно настроек и окно справки размеры текста не меняют; подсказки блоков «Источник и папка сохранения» и «Параметры режима» — это 140% базового кегля при шкале подсказок 100%, пункты режима — 100% базового кегля по собственной независимой шкале (шкала подсказок их не меняет); список шрифтов разный по стилю: «моно темы», Consolas, Courier New, Segoe UI, Franklin Gothic Medium, Impact, Georgia, Times New Roman, Palatino Linotype, Comic Sans MS, Bahnschrift и встроенные готические Pirata One, UnifrakturCook, UnifrakturMaguntia;
+- яркость и контраст (ползунки «Яркость» и «Контраст»: меняют и оттенки палитры, и плотность скан-линий с виньеткой; 50% — базовый уровень; по умолчанию 54% и 52%), фосфорное свечение текста (ползунок «Свечение текста»: 100% — мягкий максимум, шкала плавная; по умолчанию 10%), лёгкое подёргивание надписей (по умолчанию 20%, период 1000–5000 мс, по умолчанию 1800 мс) и мерцание окна (по умолчанию 30%); галочка «Скан-линии и виньетка» включает/выключает затемняющий слой кинескопа (скан-линии и виньетку) — снятая галочка даёт более яркую и насыщенную картинку; у каждой шкалы эффекта — «Проход полосы», «Цикл полосы», «Полоса: прозрачность», «Полоса: свечение», «Свечение текста», «Подергивание надписей», «Период подёргивания», «Мерцание окна» — есть своя галочка включения-выключения (у яркости и контраста галочек нет); открытие модальных окон (настройки, справка) больше не снимает оверлей и не меняет яркость главного окна;
+- скан-линии, виньетка и бегущая полоса развёртки сверху вниз: проход полосы (по умолчанию 6048 мс), цикл полосы (по умолчанию 8974 мс), прозрачность (5%) и свечение (10%) полосы регулируются ползунками;
+- индикатор состояния (ромб + текст) в главном окне: готовность, скачивание, обработка, склейка, готово, пауза, ошибка — пульсирует само описание статуса (ромб светит ровно), у каждого состояния своя частота; анимацию можно отключить;
+- кнопки работы с конфигурацией темы: «Сохранить» (записать настройки CRT в `crt_theme.txt`), «Загрузить последнюю» (вернуть последнюю сохранённую конфигурацию) и «Сброс к дефолту» (откатить все параметры CRT-темы к общему дефолту).
+
+CRT-настройки хранятся в файле `crt_theme.txt` в папке программы, рядом с файлом темы `PirateParrotDownloader.theme`. Прежний файл темы (`1` — тёмная, `0` — светлая) продолжает работать как раньше, поэтому светлая и тёмная темы не затронуты.
 
 ## Обновление программы
 
@@ -164,11 +185,28 @@ Conveniences in the main window:
 
 In the **settings (⚙)** window:
 
-- **theme** — light or dark;
+- **theme** — light, dark or **Mechanicus** (CRT cathode-ray tube);
 - **timecode input format** for modes 3 and 4 — «Start + Duration» or «From and To» (see the "Timecodes (modes 3 and 4)" section above);
 - **interface language** — Russian or English;
 - **"Check for package updates at startup"** — checks and updates yt-dlp at startup (`yt-dlp -U`). If unchecked, startup is faster, but yt-dlp won't update automatically;
-- **"Auto-update the app at startup"** — checks GitHub for new versions of the app itself (see below).
+- **"Auto-update the app at startup"** — checks GitHub for new versions of the app itself (see below);
+- **Mechanicus Heresy** — cathode-ray-tube terminal look (see the "Themes and CRT mode" section below).
+
+## Themes and CRT mode
+
+The app has three appearance modes: **light**, **dark** and **Mechanicus** (CRT cathode-ray tube). The theme is selected in settings (⚙) and persists between runs. The tube settings are shown only when that theme is selected: a "Theme settings" button expands and collapses them right under the appearance block.
+
+CRT mode styles the window as a CRT terminal:
+
+- a monochrome scheme built around a single phosphor colour: built-in presets **Phosphor Green, Amber, Cyan, Ice/White, Magenta, Blue, Red, Mono Gray** or a **custom colour** (the «Color...» button or the HEX field) — every derived shade (background, cards, borders, text, logs, scanlines, sweep bar, vignette, status indicator) is recalculated automatically;
+- manual tuning of the key shades (accent, background, text, border) — the "Manual shade tuning" checkbox;
+- a monospace terminal font (IBM Plex Mono / JetBrains Mono / Consolas / Courier New — whichever is installed) for the whole UI and the log;
+- spaced, glowing headings, dark blocks with a thin glowing border, flat buttons and fields without gloss;
+- phosphor text bloom (the "Text bloom" slider: 100% is a soft maximum, the scale is gradual), subtle text jitter (the "Text jitter" slider) and window flicker (the "Window flicker" slider);
+- scanlines, a vignette and a top-to-bottom sweep bar: its speed (4500 ms by default), opacity and glow are adjustable with sliders;
+- a blinking status indicator (diamond + text) in the main window: ready, downloading, processing, merging, done, paused, error — each state pulses at its own rate; the animation can be turned off.
+
+CRT settings are stored in `crt_theme.txt` in the app folder, next to the theme file `PirateParrotDownloader.theme`. The legacy theme file (`1` — dark, `0` — light) keeps working as before, so the light and dark themes are unaffected.
 
 ## App updates
 
