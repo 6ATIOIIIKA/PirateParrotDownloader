@@ -8,7 +8,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>PirateParrotDownloader</AssemblyName>
     <RootNamespace>PirateParrot.App</RootNamespace>
-    <Version>0.0.48</Version>
+    <Version>0.0.85</Version>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <SelfContained>false</SelfContained>
     <ApplicationIcon>Assets\parrot_head.ico</ApplicationIcon>
@@ -18,6 +18,7 @@
     <EmbeddedResource Include="Assets\LoadScreen.png" />
     <EmbeddedResource Include="Assets\qrCode.png" />
     <EmbeddedResource Include="Assets\parrot_head.ico" />
+    <EmbeddedResource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
 
 </Project>
